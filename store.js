@@ -31,6 +31,7 @@ const state=(a,d)=>{const l=(shop.locks||{})[a.id],locked=l?l.locked:!!a.locked;
 const link=(a,o,kind,cls)=>`<a class="${cls}" data-id="${a.id}" href="${kind==='file'?o.file:o.open}"${kind==='file'?' download':''} aria-label="${kind==='file'?'Download':'Open'} ${a.name}">${kind==='file'?'Download':a.id==='shop'?'Shop online':a.shots?'Open '+a.name:'Open'}</a>`;
 const buttons=(a,o)=>{const k=o.file&&!o.web?'file':'open',two=o.file&&o.open;const k2=k==='file'?'open':'file';return `<div class="go">${link(a,o,k,'get')}${two?link(a,o,k2,'also').replace(/>Open[^<]*</,'>Use it in the browser<').replace(/>Download</,'>Download the app<'):''}</div><div class="signs">${signHTML(k,dev())}${two?signHTML(k2,dev()):''}</div>`};
 function draw(d){
+  const mn=$('macnote');if(mn){mn.hidden=d!=='mac';if(d==='mac')mn.innerHTML='<b>Mac can\'t install these apps.</b> They run in your browser instead. In Chrome or Edge you can keep one in your Dock: open it, then the ⋮ menu \u2192 Install \u2014 or just use it in the browser each time.'}
   const open=new Set([...document.querySelectorAll('details[open]')].map(x=>x.dataset.id));
   $('apps').innerHTML=APPS.filter(a=>a.shots).sort((a,b)=>!!(state(a,d)||{}).none-!!(state(b,d)||{}).none).map(a=>{const o=state(a,d);
     const get=!o?LOCK:o.none?`<p class="none">${o.none}</p>`:`${buttons(a,o)}${o.small?`<p class="small">${o.small}</p>`:''}${o.steps?`<details data-id="${a.id}"${open.has(a.id)?' open':''}><summary>${o.how}</summary><ol>${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;

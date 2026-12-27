@@ -11,6 +11,7 @@ fieldset{border:0;padding:0;margin:0 0 24px;display:flex;gap:8px;flex-wrap:wrap}
 label{position:relative;flex:1 1 0;max-width:200px}label input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 label span{display:grid;place-items:center;min-height:54px;border:2px solid var(--ink);border-radius:16px;font-weight:700}
 label input:checked+span{background:var(--ink);color:#fff}label input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+.macnote{margin:0 0 20px;padding:16px 18px;border:2px solid var(--ink);border-radius:18px;font-size:17px;line-height:1.4;background:#fff}
 #apps{display:grid;gap:16px}
 article{border-radius:36px;overflow:hidden;display:grid;scroll-margin-top:16px}
 .blue{background:var(--blue);color:#fff;--btn:#fff;--btnInk:var(--ink)}.coral{background:var(--coral);color:#2A0D05;--btn:#2A0D05;--btnInk:#fff}
