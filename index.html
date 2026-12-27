@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIX SOFTWARE STORE</title>
+<meta name="description" content="Apps by RUBIX STUDIOS for Android, iPhone and Windows. Pick your device and get the app.">
+<meta property="og:title" content="RUBIX SOFTWARE STORE">
+<meta property="og:description" content="Pick your device and get the app.">
+<meta property="og:image" content="https://abraham12299.github.io/RUBIX-SOFTWARE-STORE/img/rubix.png">
+<meta name="theme-color" content="#F2F4FA">
+<link rel="icon" href="img/rubix.png"><link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<img src="img/rubix.png" alt="RUBIX STUDIOS" width="72" height="72">
+<button id="share" type="button">Send this store to a friend</button>
+</header>
+<main>
+<h1>RUBIX SOFTWARE STORE</h1>
+<section id="news" aria-label="News" hidden></section>
+<fieldset><legend>What are you using?</legend>
+<label><input type="radio" name="d" value="android"><span>Android</span></label>
+<label><input type="radio" name="d" value="iphone"><span>iPhone</span></label>
+<label><input type="radio" name="d" value="mac"><span>Mac</span></label>
+<label><input type="radio" name="d" value="windows"><span>Windows</span></label>
+</fieldset>
+<div id="apps"></div>
+<div id="more"></div>
+<noscript><p><a href="link/">Open RUBIX LINK</a></p><p><a href="files/RUBIX-RELAY.apk">RUBIX RELAY for Android</a></p><p><a href="files/RUBIX-RELAY-Setup.exe">RUBIX RELAY for Windows</a></p></noscript>
+</main>
+<section id="donate"><h2>Donate</h2><p>Every app here is free. If one helps you, you can give any amount, any time, by mobile money.</p><ul class="accounts"></ul></section>
+<footer><p>We count visits and downloads to improve the store. We never ask for your name.</p><p><span id="c">©</span> 2026 RUBIX STUDIOS</p></footer>
+<dialog id="thanks" aria-labelledby="tName"><h2 id="tName"></h2><ol id="tSteps"></ol><div class="ask"><h3>It is free. Want to donate?</h3><p>Any amount helps us build more apps.</p><ul class="accounts"></ul></div><form method="dialog"><button>Done</button></form></dialog>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="apps.js"></script>
+<script src="donate.js"></script>
+<script src="store.js"></script>
+</body>
+</html>

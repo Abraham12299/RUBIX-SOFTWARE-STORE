@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Store admin</title>
+<link rel="icon" href="img/rubix.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header><img src="img/rubix.png" alt="RUBIX STUDIOS" width="72" height="72"><a class="out" href="./">Back to the store</a></header>
+<main>
+<h1>Store admin</h1>
+<div id="login"><p id="err" role="alert">Sign in with the Google account you use for the RUBIX ONLINE STORE admin.</p><button id="google" type="button">Sign in with Google</button></div>
+<form id="setup" hidden><label for="sText">First time here. Paste your setup text.</label><textarea id="sText" rows="6" required></textarea><button>Save</button><p id="sErr" role="alert"></p></form>
+<div id="panel" hidden>
+<div class="bar"><fieldset><legend class="hid">Show</legend><label><input type="radio" name="r" value="7" checked><span>7 days</span></label><label><input type="radio" name="r" value="30"><span>30 days</span></label><label><input type="radio" name="r" value="365"><span>1 year</span></label></fieldset><button id="bye" class="out" type="button">Sign out</button></div>
+<div id="nums"></div>
+<p id="msg" role="status"></p>
+<section><h2>Apps</h2><div id="byapp"></div></section>
+<section><h2>News</h2><div class="two"><form id="post">
+<label>Type<select id="nKind"><option>Announcement</option><option>Giveaway</option><option>Discount</option></select></label>
+<label>Title<input id="nTitle" maxlength="70" required></label>
+<label>Details<textarea id="nText" rows="3" maxlength="300"></textarea></label>
+<label>Discount code, if there is one<input id="nCode" maxlength="24"></label>
+<label>Link, if there is one<input id="nLink" type="url" placeholder="https://" pattern="https://.*"></label>
+<label>Last day to show it<input id="nUntil" type="date"></label>
+<button>Post it</button></form><div><h3>On the store now</h3><div id="posts"></div></div></div></section>
+<div class="two"><section><h2>People</h2><div id="people"></div></section><section><h2>Latest activity</h2><div id="log"></div></section></div>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script><script src="apps.js"></script><script src="admin.js"></script>
+</body>
+</html>

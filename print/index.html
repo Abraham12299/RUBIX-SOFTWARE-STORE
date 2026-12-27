@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RUBIX 3D PRINT SHOP</title>
+<meta name="claude:search" content="A walk-in 3D T-shirt print shop. People upload a picture, place it on a 3D shirt in inches, pick a print room and watch or do the printing: screen print with one or five arms, CMYK, DTF, DTG, sublimation, vinyl and embroidery. It looks like a bright white print studio and plays like a simulator game, with a picture wall of shirts for sale, a bag and a printable job sheet. T-shirt configurator, mockup maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(fonts/anton-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-weight:500;font-display:swap;src:url(fonts/archivo-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-weight:600;font-display:swap;src:url(fonts/archivo-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Archivo";font-weight:900;font-display:swap;src:url(fonts/archivo-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Bungee";font-weight:400;font-display:swap;src:url(fonts/bungee-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Pacifico";font-weight:400;font-display:swap;src:url(fonts/pacifico-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Permanent Marker";font-weight:400;font-display:swap;src:url(fonts/permanent-marker-latin-400-normal.woff2) format("woff2")}
+</style>
+<style>
+:root{color-scheme:light;--ink:#17181a;--mute:#5c6066;--line:#dcdcd7;--paper:#fff;--soft:#f1f1ed;--pop:#ffc400;--red:#c8102e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#dfe3e4;color:var(--ink);font:500 16px/1.4 Archivo,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #0d47c9;outline-offset:2px}[hidden]{display:none!important}
+#gl{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,h3,p{margin:0}h2{font-size:20px;font-weight:800;line-height:1.15}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn.pop{background:var(--pop);color:var(--ink)}.btn[disabled]{opacity:.4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="3D print shop"></canvas>
+
+<style>
+#load{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:var(--pop);display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;transition:opacity .5s}
+#load h1{font-size:clamp(38px,10vw,92px);font-weight:900;line-height:.94;max-width:9ch}#load i{display:block;width:min(300px,70vw);height:10px;border-radius:9px;background:rgba(23,24,26,.18);overflow:hidden}#load b{display:block;height:100%;width:6%;background:var(--ink);transition:width .3s}#load.go{opacity:0;pointer-events:none}
+</style>
+<div id="load"><h1>RUBIX 3D PRINT SHOP</h1><i><b id="bar"></b></i><p id="loadmsg">Opening the shop</p></div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:12px 14px;display:flex;align-items:center;gap:8px;z-index:6;pointer-events:none}#top>*{pointer-events:auto}
+#brand{font-weight:900;font-size:17px;line-height:.95;text-align:left;margin-right:auto;min-height:44px;background:rgba(255,255,255,.94);border-radius:12px;padding:0 12px}
+.ic{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.94);display:grid;place-items:center;position:relative;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic.off{color:#a3a6aa}
+.ic.lab{width:auto;padding:0 14px 0 11px;display:flex;gap:7px;align-items:center;font-weight:800;font-size:15px}
+#bagn{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+@media(max-width:480px){.ic.lab span{display:none}.ic.lab{width:44px;padding:0;justify-content:center}#brand{font-size:15px}}
+</style>
+<header id="top">
+  <button id="brand" aria-label="Back to the turntable">RUBIX 3D<br>PRINT SHOP</button>
+  <button class="ic lab" id="bWalk"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M9 21l3-6-2-3 1-5 4 3 3 1M8 12l1-4 2-1M12 15l4 6"/></svg><span>Walk</span></button>
+  <button class="ic lab" id="bShop"><svg viewBox="0 0 24 24"><path d="M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg><span>Shirts for sale</span></button>
+  <button class="ic" id="bVoice" aria-label="Voice and sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/></svg></button>
+  <button class="ic" id="bBag" aria-label="Bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4"/></svg><b id="bagn" hidden>0</b></button>
+</header>
+
+<style>
+#dock{position:fixed;z-index:5;background:var(--paper);left:0;right:0;bottom:0;height:min(43vh,390px);border-radius:20px 20px 0 0;display:flex;flex-direction:column;box-shadow:0 -6px 30px rgba(20,20,20,.14)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px 0;gap:4px;flex:none}#tabs button{min-height:44px;font-weight:800;font-size:15px;color:var(--mute);border-radius:12px}#tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.pane{flex:1;overflow-y:auto;padding:14px 16px 18px;display:grid;gap:14px;align-content:start;grid-auto-rows:max-content}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.scroller{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}.scroller>*{flex:none}
+.th{width:76px;height:76px;border-radius:14px;background:var(--soft);padding:7px;display:grid;place-items:center;border:3px solid transparent}.th canvas,.th img{max-width:100%;max-height:100%}.th.up{background:var(--pop);font-weight:800;font-size:13px;line-height:1.1;padding:4px}.th.up svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}.th[aria-pressed=true]{border-color:var(--ink)}
+.sl{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;font-size:15px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;background:none;margin:0}input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--line)}input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--ink);margin-top:-10px;border:4px solid #fff;box-shadow:0 0 0 1px var(--line)}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid #fff}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;background:var(--soft);font-weight:700;font-size:15px}.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}.dims label{font-size:14px;color:var(--mute);display:grid;gap:4px}.dims span{display:flex;align-items:center;background:var(--soft);border-radius:12px;padding-right:12px;color:var(--ink)}.dims input{width:100%;height:46px;border:0;background:none;padding:0 4px 0 12px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+#places{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#places button{display:grid;gap:3px;justify-items:center;padding:7px 2px;border-radius:12px;font-size:13px;line-height:1.1;font-weight:600;align-content:start}#places button[aria-pressed=true]{background:var(--pop)}#places svg{width:46px;height:44px}
+.sw{width:46px;height:46px;border-radius:50%;border:1px solid rgba(0,0,0,.16);position:relative}.sw[aria-pressed=true]::after{content:"";position:absolute;top:-6px;right:-6px;bottom:-6px;left:-6px;border-radius:50%;border:3px solid var(--ink)}
+.cols{display:grid;gap:14px}.cols h3{font-size:14px;font-weight:700;color:var(--mute);margin-bottom:8px}.cols .row{gap:14px;padding:0 4px}
+#roomlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}#roomlist button{border-radius:14px;padding:12px;text-align:left;color:#fff;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;position:relative}#roomlist b{font-weight:800;font-size:17px;line-height:1.05;padding-right:26px}#roomlist small{font-size:13px;line-height:1.2}#roomlist svg{position:absolute;top:9px;right:9px;width:24px;height:24px}
+textarea,.txt{width:100%;border:0;border-radius:12px;background:var(--soft);padding:12px;font-size:17px;font-weight:700;resize:none}
+@media(min-width:760px) and (orientation:landscape),(min-width:900px){#dock{left:auto;right:14px;top:70px;bottom:14px;width:360px;height:auto;border-radius:20px}#places{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:480px) and (orientation:landscape){#dock{left:auto;right:8px;top:62px;bottom:8px;width:320px;height:auto;border-radius:18px}}
+#sidebar{position:fixed;z-index:4;display:flex;background:rgba(255,255,255,.94);border-radius:14px;padding:4px;transform:translateX(-50%)}#sidebar button{min-height:40px;padding:0 16px;border-radius:11px;font-weight:800;font-size:15px}#sidebar button[aria-pressed=true]{background:var(--ink);color:#fff}
+#tag{position:fixed;z-index:3;left:0;top:0;background:var(--ink);color:#fff;font-weight:800;font-size:14px;border-radius:9px;padding:4px 9px;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<div id="sidebar" hidden><button id="vF" aria-pressed="true">Front</button><button id="vB" aria-pressed="false">Back</button></div>
+<div id="tag" hidden></div>
+<section id="dock" hidden>
+  <div id="tabs" role="tablist"><button role="tab" data-t="design">Design</button><button role="tab" data-t="place">Place</button><button role="tab" data-t="shirt">Shirt</button><button role="tab" data-t="print">Print</button></div>
+  <div class="pane" id="p-design">
+    <div class="scroller" id="thumbs"></div>
+    <div id="edText" hidden class="cols"><textarea id="txt" rows="2" aria-label="Your words">RUBIX</textarea><div class="scroller" id="fonts"></div><div class="scroller" id="txtcols" style="padding:8px 20px"></div></div>
+    <div id="edImg" class="cols" style="gap:4px">
+      <div class="row" style="margin-bottom:6px"><button class="chip" id="cut" aria-pressed="false">Remove background</button><button class="chip" id="bw" aria-pressed="false">Black and white</button><button class="chip" id="flip" aria-pressed="false">Mirror</button></div>
+      <label class="sl" id="tolrow" hidden>Cut depth<input type="range" id="tol" min="2" max="90" value="22"></label>
+      <label class="sl">Light<input type="range" id="bri" min="-90" max="90" value="0"></label>
+      <label class="sl">Contrast<input type="range" id="con" min="-80" max="80" value="0"></label>
+      <label class="sl">Color<input type="range" id="sat" min="-100" max="100" value="0"></label>
+    </div>
+    <div class="row" id="edAll"><button class="chip" id="undo">Undo</button><button class="chip" id="dup">Copy</button><button class="chip" id="front">Bring to front</button><button class="chip" id="del">Delete</button></div>
+  </div>
+  <div class="pane" id="p-place" hidden>
+    <div class="dims">
+      <label>Width<span><input id="iw" type="number" inputmode="decimal" step="0.25" min="0.5" max="16">in</span></label><label>Height<span><input id="ih" type="number" inputmode="decimal" step="0.25" min="0.5" max="20">in</span></label>
+      <label>Below the collar<span><input id="iy" type="number" inputmode="decimal" step="0.25">in</span></label><label>Right of center<span><input id="ix" type="number" inputmode="decimal" step="0.25">in</span></label><label>Turn<span><input id="ir" type="number" inputmode="decimal" step="1">°</span></label>
+    </div>
+    <div id="places"></div>
+  </div>
+  <div class="pane cols" id="p-shirt" hidden></div>
+  <div class="pane" id="p-print" hidden><div id="roomlist"></div></div>
+</section>
+
+<style>
+#room{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:16px;display:grid;gap:12px;box-shadow:0 -6px 30px rgba(20,20,20,.14);max-height:58vh;overflow:auto}
+#room .head{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}#rprev{width:74px;height:74px;border-radius:14px}#room p{color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#cap{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:20px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 8px 30px rgba(20,20,20,.16)}#cap .line{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}#blob{width:42px;height:42px;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);border:1px solid rgba(0,0,0,.14);transition:background .3s}#cap h2{font-size:22px}#cap p{font-size:17px;line-height:1.3}
+#prog{display:flex;gap:3px}#prog i{flex:1;height:5px;border-radius:4px;background:var(--line);overflow:hidden}#prog b{display:block;height:100%;width:0;background:var(--ink)}
+#cap .ctl{display:flex;gap:8px;justify-content:space-between}#cap .ctl .btn{min-height:44px;padding:0 14px;font-size:15px}
+#act{position:fixed;z-index:6;left:50%;transform:translateX(-50%);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;justify-items:center;gap:10px;pointer-events:none}#act .hint{background:var(--pop);font-weight:900;font-size:19px;border-radius:16px;padding:12px 20px;text-align:center;display:flex;align-items:center;gap:12px}#act .hint svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:bob 1s infinite alternate ease-in-out}#act.up .hint svg{rotate:180deg}@keyframes bob{to{transform:translateY(5px)}}
+#hold{pointer-events:auto;width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--ink) calc(var(--p,0)*1%),var(--pop) 0);display:grid;place-items:center;font-weight:900;touch-action:none;box-shadow:0 6px 24px rgba(20,20,20,.25)}#hold span{width:82px;height:82px;border-radius:50%;background:var(--pop);display:grid;place-items:center;font-size:18px;line-height:1}
+@media(min-width:760px) and (orientation:landscape),(min-width:900px){#room{left:auto;right:14px;bottom:14px;width:380px;border-radius:20px;max-height:80vh}#cap{left:50%;right:auto;transform:translateX(-50%);width:min(620px,92vw);bottom:18px}}
+#done .head h2{font-size:24px}#done .stars{display:flex;gap:6px;align-items:center;font-weight:800;font-size:15px;color:var(--ink)}
+.total{display:flex;align-items:center;gap:16px}.total b{font-size:26px;font-weight:900;line-height:1;display:block}.total small{color:var(--mute);font-size:14px;line-height:1.3;display:block;margin-top:3px}.total input{width:58px;height:44px;text-align:center;border:0;border-radius:10px;background:var(--soft);font-weight:800;font-size:18px;appearance:textfield;-moz-appearance:textfield}#qfix{background:var(--pop);justify-self:start}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<section id="room" hidden>
+  <div id="pre" class="cols" style="gap:12px"><div class="head"><canvas id="rprev" width="220" height="220"></canvas><div><h2 id="rname"></h2><p id="rline"></p></div><button class="ic" id="rback" aria-label="Back" style="background:var(--soft)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="ropts" class="cols" style="gap:8px"></div>
+    <div class="two"><button class="btn" id="goWatch">Watch it print</button><button class="btn pop" id="goDo">Do it myself</button></div></div>
+  <div id="done" class="cols" style="gap:12px" hidden><div><h2 id="dname"></h2><p id="dline"></p></div><div class="scroller" id="dblank"></div><div class="scroller" id="dsize"></div><div class="total"><div class="qty"><button id="qm" aria-label="One less">−</button><input id="qn" type="number" inputmode="numeric" min="1" value="1" aria-label="How many"><button id="qp" aria-label="One more">+</button></div><div><b id="qt"></b><small id="qe"></small></div></div><button class="chip" id="qfix" hidden></button><div class="two"><button class="btn" id="dbag"></button><button class="btn alt" id="dsheet">Job sheet</button><button class="btn alt" id="dside">Print the back</button><button class="btn alt" id="dagain">Try another room</button></div></div>
+</section>
+<section id="cap" hidden aria-live="polite"><div id="prog"></div><div class="line"><div id="blob"></div><div><h2 id="ct"></h2><p id="cs"></p></div></div><div class="ctl"><button class="btn alt" id="cStop">Leave</button><button class="btn alt" id="cPause">Pause</button><button class="btn alt" id="cNext">Next</button></div></section>
+<div id="act" hidden><div class="hint" id="hint"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 13l7 7 7-7"/></svg><span></span></div><button id="hold" hidden><span>Hold</span></button></div>
+
+<style>
+#walkui{position:fixed;top:0;right:0;bottom:0;left:0;z-index:4;pointer-events:none}#stick{pointer-events:auto;position:absolute;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.6);border:2px solid rgba(23,24,26,.3);touch-action:none}#stick i{position:absolute;left:37px;top:37px;width:46px;height:46px;border-radius:50%;background:var(--ink)}#near{pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:170px;font-size:17px;white-space:nowrap}#wx{pointer-events:auto;position:absolute;right:16px;bottom:30px}#keys{position:absolute;left:50%;transform:translateX(-50%);top:70px;background:rgba(255,255,255,.94);border-radius:12px;padding:8px 14px;font-size:15px;text-align:center;max-width:86vw}
+dialog{border:0;border-radius:22px;padding:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:var(--paper)}dialog::backdrop{background:rgba(23,24,26,.55)}dialog .xh{position:sticky;top:0;height:0;display:flex;justify-content:flex-end;z-index:2}dialog .x{background:var(--soft)}dialog h2{padding-right:54px}dialog img{display:block;width:100%;border-radius:14px}.stack{display:grid;gap:14px}.price{font-size:26px;font-weight:900}
+.item{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center}.item img{width:70px;border-radius:10px}.item small{color:var(--mute);font-size:14px;display:block}.qty{display:flex;align-items:center;gap:4px;font-weight:800}.qty button{width:40px;height:44px;border-radius:10px;background:var(--soft);font-weight:800;font-size:18px}
+.admin h3{font-size:17px;font-weight:800;margin-top:8px}.admin .scroll{overflow-x:auto}.admin table{width:100%;border-collapse:collapse;font-size:15px}.admin th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:4px 6px 6px 0}.admin td{padding:4px 6px 4px 0;border-top:1px solid var(--line);font-weight:700}.admin td small{display:block;color:var(--mute);font-weight:500;font-size:13px}.admin td .smp{color:#9a4a0b}.admin input[type=number]{width:100%;min-width:62px;max-width:110px;height:44px;border:0;border-radius:10px;background:var(--soft);padding:0 10px;font-weight:800;font-size:16px}.note{font-size:13px;color:var(--mute)}
+#wall{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--paper);border-radius:20px 20px 0 0;padding:14px 16px;display:grid;gap:10px}#wall .scroller button{width:132px;text-align:left;font-weight:700;font-size:15px;line-height:1.2}#wall .scroller img{width:132px;height:132px;border-radius:14px;object-fit:cover;background:var(--soft);display:block;margin-bottom:6px}#wall .note{font-size:13px;color:var(--mute)}
+#toast{position:fixed;z-index:60;left:50%;top:70px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;border-radius:14px;padding:11px 18px;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}#toast.on{opacity:1}
+</style>
+<div id="walkui" hidden><div id="keys"></div><div id="stick"><i></i></div><button class="btn pop" id="near" hidden></button><button class="btn" id="wx">Stop walking</button></div>
+<section id="wall" hidden><div class="row" style="justify-content:space-between"><h2>Shirts for sale</h2><div class="row"><button class="chip" id="bAdmin">Admin</button><button class="chip" id="addown">Add your shirt</button><button class="chip" id="wback">Close</button></div></div><div class="scroller" id="wallrow"></div><p class="note">Sample shirts and prices.</p></section>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+// Small fill-ins so slightly older phones can open the shop
+(function(){var A=Array.prototype;if(!A.at)Object.defineProperty(A,'at',{value:function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}});
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(){while(this.firstChild)this.removeChild(this.firstChild);this.append.apply(this,arguments)};
+var C=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;if(C&&!C.roundRect)C.roundRect=function(x,y,w,h,r){r=Math.min(+(Array.isArray(r)?r[0]:r)||0,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+var d=document.getElementById('dlg');if(d&&!d.showModal){d.style.cssText='position:fixed;z-index:40;left:0;right:0;top:12px;margin:auto;display:none';d.showModal=function(){d.open=true;d.style.display='block'};d.close=function(){d.open=false;d.style.display='none'}}
+var c=document.createElement('canvas');if(!c.getContext('webgl2')){window.__no3d=1;document.getElementById('loadmsg').textContent='This browser cannot show 3D. Please update it, or open this link in the newest Chrome.'}})();
+</script>
+<script>addEventListener('error',e=>{const m=document.getElementById('loadmsg');if(m&&!window.__up&&!window.__no3d)m.textContent='The 3D shop could not start on this device. Try a newer browser.'},true)</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

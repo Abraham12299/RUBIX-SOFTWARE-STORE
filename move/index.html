@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RUBIX MOVE</title>
+<meta name="claude:search" content="Eight body-controlled 3D sports games in one page: snowboard racing against a ghost, boxing, tennis, a morning running workout, goalkeeper, skipping rope, dance and fruit slash, with warm-ups and cool-downs. The camera follows the player's body on their own device, with touch and keyboard controls as backup. Bright yellow menu with eight picture cards. Similar to motion games such as Kinect Sports or Wii Sports.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#ffd21f">
+<style>
+@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-latin-700-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;src:url(fonts/barlow-condensed-latin-800-italic.woff2)}
+:root{--y:#ffd21f;--k:#15181c;--r:#f4482b;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--y);color:var(--k);font:500 16px/1.45 Barlow,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-style:italic;font-weight:800;line-height:.92;margin:0}
+button{font:700 17px/1.1 Barlow,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;min-height:50px;padding:12px 20px;border-radius:12px;background:var(--k);color:#fff;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--r);outline-offset:3px}button:disabled{opacity:.55}
+.red{background:var(--r)}.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.screen{position:fixed;inset:0;display:none;overflow:auto;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+[data-screen=menu] #menu,[data-screen=how] #how,[data-screen=load] #load,[data-screen=end] #end{display:flex}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body data-screen="menu">
+
+<style>
+#menu{flex-direction:column;gap:16px;background:var(--y)}
+#menu header{display:flex;align-items:end;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+#menu h1{font-size:clamp(46px,8vw,84px)}#menu header p{margin:0;max-width:30em;font-size:17px}
+.cards{flex:1 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(230px,1fr);gap:12px}
+.card{position:relative;overflow:hidden;border-radius:18px;padding:0;text-align:left;background:#15181c;color:#fff;display:block;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}.card:active{transform:scale(.985)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card span{position:absolute;inset:auto 0 0;padding:60px 16px 14px;background:linear-gradient(transparent,rgba(10,14,20,.88) 55%);display:block}
+.card h2{font-size:clamp(32px,3.2vw,48px)}.card p{margin:5px 0 0;font-weight:500;font-size:15px;line-height:1.3}
+.card small{display:inline-block;margin-top:9px;background:var(--y);color:var(--k);font:700 13px Barlow,sans-serif;border-radius:6px;padding:4px 8px}
+#no3d{margin:0;background:var(--k);color:#fff;border-radius:12px;padding:14px 16px;font-weight:700}
+#menu footer{font-size:14px;display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center}#app{background:var(--k);color:#fff;border-radius:10px;padding:12px 16px;font-weight:700;text-decoration:none}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:1fr;grid-auto-rows:minmax(150px,auto);gap:12px}.card h2{font-size:38px}.card img{left:42%;width:58%;object-position:42% 62%}.card span{inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:12px 48% 12px 16px;background:linear-gradient(90deg,#15181c 43%,transparent 66%)}}
+</style>
+<main id="menu" class="screen">
+  <header><h1>RUBIX MOVE</h1><p>Your camera is the controller. Stand up, pick a game and move.</p></header>
+  <p id="no3d" role="alert" hidden>This browser has 3D graphics switched off, so the games cannot start. Update Chrome, or in Chrome open Settings, System, and turn on graphics acceleration. Then open this page again.</p>
+  <div class="cards">
+    <button class="card" data-game="snow"><img src="img/snow.jpg" alt=""><span><h2>Snowboard</h2><p>Race the clock, RUBIX Bot and your own ghost.</p><small id="best-snow"></small></span></button>
+    <button class="card" data-game="box"><img src="img/box.jpg" alt=""><span><h2>Boxing</h2><p>Jab, hook, uppercut. Slip and counter.</p><small id="best-box"></small></span></button>
+    <button class="card" data-game="tennis"><img src="img/tennis.jpg" alt=""><span><h2>Tennis</h2><p>Rally, volley and smash. First to 7.</p><small id="best-tennis"></small></span></button>
+    <button class="card" data-game="run"><img src="img/run.jpg" alt=""><span><h2>Morning Run</h2><p>Beach road, hurdles and a workout coach.</p><small id="best-run"></small></span></button>
+    <button class="card" data-game="goal"><img src="img/goal.jpg" alt=""><span><h2>Goalkeeper</h2><p>Ten penalties. Dive and save them.</p><small id="best-goal"></small></span></button>
+    <button class="card" data-game="rope"><img src="img/rope.jpg" alt=""><span><h2>Skipping Rope</h2><p>Jump in time as the rope speeds up.</p><small id="best-rope"></small></span></button>
+    <button class="card" data-game="dance"><img src="img/dance.jpg" alt=""><span><h2>Dance</h2><p>Copy the coach on the beat. Three songs.</p><small id="best-dance"></small></span></button>
+    <button class="card" data-game="fruit"><img src="img/fruit.jpg" alt=""><span><h2>Fruit Slash</h2><p>Slice the fruit, leave the bombs.</p><small id="best-fruit"></small></span></button>
+  </div>
+  <footer><a id="app" href="RUBIX-MOVE.apk" download hidden>Get the Android app</a><span>The camera picture stays on your device. RUBIX STUDIOS</span></footer>
+</main>
+
+<style>
+#how{background:var(--k);color:#fff;align-items:stretch;gap:28px}
+#how .pic{flex:1;border-radius:20px;background:var(--pic) center/cover;min-height:150px;position:sticky;top:0}
+#how .txt{flex:1.1;max-width:640px;margin:auto 0;display:flex;flex-direction:column;gap:14px}
+#how h2{font-size:clamp(44px,5.4vw,70px);color:var(--y)}
+#hMoves{list-style:none;margin:0;padding:0;display:grid;gap:8px}#hMoves li{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #ffffff30;padding-top:8px}#hMoves span{opacity:.85}
+#hOpt{display:grid;gap:8px}#hOpt div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#hOpt span{flex:0 0 112px}#hOpt button{min-height:44px;padding:6px 13px;background:#ffffff1f;font-size:16px}#hOpt [aria-pressed=true]{background:var(--y);color:var(--k)}
+#how .go{display:flex;gap:10px;flex-wrap:wrap}#how .go button{flex:1 1 200px}#hKeys,#hSafe{margin:0;font-size:14px;opacity:.8}#hMsg{margin:0;color:var(--y);font-weight:700}#hMsg:empty{display:none}
+#hBack{align-self:flex-start;min-height:44px;padding:8px 16px}
+#hFriend{background:#ffffff14;border-radius:14px;padding:14px;display:grid;gap:10px}#hFriend p{margin:0}#hFriend .row{display:flex;gap:8px;flex-wrap:wrap}#hFriend input{flex:1 1 150px;font:500 16px Barlow,sans-serif;min-height:46px;border:0;border-radius:10px;padding:8px 12px;background:#fff;color:var(--k)}#hFriend button{min-height:46px;padding:8px 14px}#hFriend label{display:flex;gap:10px;align-items:center;flex:1 1 220px}
+@media(max-width:820px){#how{flex-direction:column;gap:16px}#how .pic{flex:none;height:22vh;position:static}#how .txt{margin:0;max-width:none}#hOpt span{flex-basis:82px;font-size:14px;line-height:1.2}#hOpt button{padding:6px 11px;font-size:15px}}
+</style>
+<section id="how" class="screen">
+  <div class="pic"></div>
+  <div class="txt">
+    <button id="hBack" class="line">All games</button>
+    <h2 id="hName"></h2><ul id="hMoves"></ul><div id="hOpt"></div>
+    <div id="hFriend" hidden><p id="hGhost"></p><div class="row"><label>Your name <input id="hWho" maxlength="16" autocomplete="off" placeholder="Shown on your ghost"></label><button id="hSend" class="line">Send my ghost</button></div><div class="row"><input id="hPaste" aria-label="Paste a friend's ghost" autocomplete="off" placeholder="Paste a friend's ghost here"><button id="hPasteGo">Race it</button></div></div>
+    <p id="hMsg" role="status"></p>
+    <div class="go"><button id="hCam" class="red">Play with camera</button><button id="hTouch" class="line">Play without camera</button></div>
+    <p id="hSafe">Prop the phone or laptop at waist height, stand about 2 metres back, and clear some space around you. Stop if you feel pain or dizziness.</p>
+    <p id="hKeys"></p>
+  </div>
+</section>
+<section id="load" class="screen"><h2>Getting ready</h2><div class="track"><i id="bar"></i></div></section>
+
+<style>
+#stage{position:fixed;inset:0;touch-action:none;background:#9cc3e4}#stage canvas{display:block}
+#game{display:none}[data-screen=play] #game{display:block}[data-screen=menu] #stage,[data-screen=how] #stage,[data-screen=load] #stage{visibility:hidden}
+#game{position:fixed;inset:0;pointer-events:none;color:#fff;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#game button{pointer-events:auto}
+#stats{display:flex;gap:8px;padding-right:62px}#stats div{background:rgba(15,20,28,.72);border-radius:12px;padding:7px 14px 6px}#stats b{display:block;font:italic 800 27px/1 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}#stats span{font-size:13px;opacity:.85}
+#bPause{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:50px;padding:0;background:rgba(15,20,28,.72)}#bPause::before{content:"";display:block;width:16px;height:18px;margin:auto;border:solid #fff;border-width:0 5px}
+#cue{position:absolute;left:12px;right:12px;top:19%;text-align:center;opacity:0;transform:scale(.8);transition:.18s;text-shadow:0 3px 14px #000a}#cue.on{opacity:1;transform:none}#cue b{display:block;font:italic 800 clamp(44px,8vw,84px)/.9 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--y)}#cue span{font-weight:700;font-size:19px}
+#task{position:absolute;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(440px,60vw);background:rgba(15,20,28,.78);border-radius:16px;padding:12px 16px}#task div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#taskName{font-weight:700;font-size:18px}#taskNum{font-size:36px;color:var(--y)}#task .track{width:auto;background:#fff3}#task .track i{background:var(--y);transition:width .2s}
+#cam{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(96px,17vw,210px);border-radius:14px;overflow:hidden;display:none;background:#000;transform:scaleX(-1)}[data-cam="1"] #cam{display:block}#cam video{display:block;width:100%;opacity:.8}#cam canvas{position:absolute;inset:0;width:100%;height:100%}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(15,20,28,.62)}.over h2{font-size:clamp(40px,7vw,68px);color:var(--y)}.over button{min-width:230px}
+#lost{background:none;justify-content:flex-start;padding-top:40vh;text-shadow:0 2px 12px #000}
+#end{background:rgba(15,20,28,.72);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px}#end h2{text-align:center;font-size:clamp(44px,7vw,72px)}#eScore{font-size:clamp(90px,18vw,170px);color:var(--y)}#eStats{width:min(400px,86vw)}#eStats div{display:flex;justify-content:space-between;border-top:1px solid #fff4;padding:8px 0}#end .go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media(max-width:600px){#stats b{font-size:23px}#stats div{padding:6px 10px}[data-cam="1"] #task{left:12px;transform:none;width:calc(100% - 136px)}[data-cam=""] #task{width:calc(100% - 24px)}}
+#hFriend button,.red{}
+#flash{position:absolute;inset:0;opacity:0}#flash.on{animation:fl .4s ease-out}@keyframes fl{from{opacity:1}to{opacity:0}}
+#bars{position:absolute;left:12px;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 68px);display:flex;justify-content:space-between;gap:12px}#bars div{width:min(46%,420px);font-weight:700;text-shadow:0 1px 5px #000}#bars div:last-child{text-align:right}#bars em{display:block;height:16px;border-radius:8px;background:rgba(15,20,28,.75);overflow:hidden;padding:3px}#bars i{display:block;height:100%;border-radius:5px;background:#14b8b0}#bars div:last-child i{background:var(--r);margin-left:auto}
+#move{position:absolute;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom));text-align:center;background:rgba(15,20,28,.72);border-radius:18px;padding:8px 26px}#move b{display:block;font-size:52px;line-height:1;color:var(--y)}#move b:empty{display:none}#move span{font:italic 800 34px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+#prog{position:absolute;left:18px;right:18px;top:calc(max(12px,env(safe-area-inset-top)) + 74px);height:6px;border-radius:3px;background:rgba(15,20,28,.6)}#prog i{position:absolute;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;box-shadow:0 0 0 2px #15181c}#prog i.me{width:20px;height:20px;margin:-10px}
+#skip{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 72px);min-height:44px;padding:8px 16px;background:rgba(15,20,28,.72)}
+#eScore.long{font-size:clamp(70px,15vw,130px)}#eMsg:empty{display:none}#eMsg{margin:0;color:var(--y);font-weight:700;text-align:center}#end{justify-content:safe center}
+</style>
+<div id="stage"></div>
+<div id="game">
+  <div id="stats"></div><button id="bPause" aria-label="Pause"></button>
+  <div id="flash"></div><div id="bars" hidden><div><span></span><em><i></i></em></div><div><span></span><em><i></i></em></div></div><div id="prog" hidden></div><div id="move" hidden><b></b><span></span></div><button id="skip" hidden></button>
+  <div id="cue"><b></b><span></span></div>
+  <div id="task" hidden><div><span id="taskName"></span><b id="taskNum" class="num"></b></div><div class="track"><i id="taskBar"></i></div></div>
+  <div id="cam"><video id="video" playsinline muted></video><canvas id="skel"></canvas></div>
+  <div id="calib" class="over" hidden><h2>Find your spot</h2><p id="calT"></p><div class="track" style="background:#fff3"><i id="calBar" style="background:var(--y)"></i></div></div>
+  <div id="lost" class="over" hidden><h2>Step back into view</h2></div>
+  <div id="pause" class="over" hidden><h2>Paused</h2><button id="pGo" class="red">Carry on</button><button id="pCal">Reset my standing spot</button><button id="pSound">Sound is on</button><button id="pMenu">All games</button></div>
+</div>
+<section id="end" class="screen"><h2 id="eTitle"></h2><b id="eScore" class="num"></b><span id="eLabel"></span><div id="eStats"></div><p id="eMsg" role="status"></p><div class="go"><button id="eAgain" class="red">Play again</button><button id="eShare" hidden>Send my ghost</button><button id="eCool">Cool down</button><button id="eMenu">All games</button></div></section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
