@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RUBIX VIBE</title>
-<meta name="claude:search" content="RUBIX VIBE — an offline party and fun hub by RUBIX STUDIOS. Everyone's phones join one room over Wi-Fi, hotspot or Bluetooth. Party sync (one song in every headphone), light show, shared song queue, group games, walkie-talkie and a live photo wall. Runs on the RUBIX RELAY engine.">
+<meta name="claude:search" content="RUBIX VIBE — an offline party and fun hub by RUBIX STUDIOS. Everyone's phones join one room over Wi-Fi or a hotspot, no internet needed. Light show that glows together, a shared song queue everyone votes on, a group-games buzzer, walkie-talkie voice blips, and a live presence list.">
 <style>
 :root{
  --bg:#0B0B18;--bg2:#12132A;--card:#181A34;--ink:#F4F5FF;--mut:#9BA0C9;--line:#2A2D55;
@@ -31,8 +31,9 @@ body{background:radial-gradient(130% 80% at 50% -10%,#1B1840 0%,var(--bg) 55%);c
 @keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
 .brand b{font-size:21px;font-weight:800;letter-spacing:-.02em}
 .room{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;background:var(--card);
- border:1px solid var(--line);padding:7px 11px;border-radius:30px}
-.room .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+ border:1px solid var(--line);padding:7px 11px;border-radius:30px;cursor:pointer;font-family:inherit}
+.room .dot{width:7px;height:7px;border-radius:50%;background:#555;flex:0 0 auto}
+.room.live .dot{background:var(--lime);box-shadow:0 0 10px var(--lime)}
 .hero{margin:6px 0 20px}
 h1{font-size:clamp(32px,9vw,46px);line-height:.95;letter-spacing:-.04em;margin:0 0 8px;font-weight:800}
 h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -46,7 +47,7 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{position:relative;border:1px solid var(--line);border-radius:22px;padding:16px 15px 17px;cursor:pointer;
  background:var(--card);overflow:hidden;text-align:left;color:var(--ink);transition:transform .1s,border-color .15s;min-height:138px;
- display:flex;flex-direction:column;justify-content:space-between}
+ display:flex;flex-direction:column;justify-content:space-between;font-family:inherit}
 .tile:active{transform:scale(.97)}
 .tile .glow{position:absolute;inset:-40% -40% auto auto;width:120px;height:120px;border-radius:50%;filter:blur(32px);opacity:.5}
 .tile .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:23px;position:relative;z-index:1}
@@ -65,23 +66,34 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
 /* bottom bar */
 .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,#0B0B18 38%);padding:30px 16px calc(18px + env(safe-area-inset-bottom))}
 .dock .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
-.btn{flex:1;appearance:none;border:0;border-radius:16px;padding:15px;font:800 16px/1 inherit;cursor:pointer}
+.btn{flex:1;appearance:none;border:0;border-radius:16px;padding:15px;font:800 16px/1 inherit;cursor:pointer;color:var(--ink)}
 .btn.p{background:linear-gradient(135deg,var(--coral),var(--pink));color:#fff}
 .btn.s{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5}
 
 /* feature screens */
-.back{background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;padding:8px 0;cursor:pointer;display:flex;align-items:center;gap:6px}
+.back{background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;padding:8px 0;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit}
 .fhead{display:flex;align-items:center;gap:13px;margin:6px 0 18px}
 .fhead .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px}
 .fhead h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
 .fhead p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+.lab{font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.04em;margin-bottom:10px}
+
+/* connect */
+.inp{width:100%;background:#0E0F22;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:13px;font:inherit;font-size:15px}
+textarea.code{width:100%;min-height:92px;background:#0E0F22;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical;word-break:break-all}
+.row2{display:flex;gap:10px;margin-top:10px}
+.row2 .btn{padding:13px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.5;margin:10px 0 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:4px 0 0}
+.steps li{position:relative;padding:8px 0 8px 30px;font-size:14px;border-top:1px solid var(--line)}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.ok{color:var(--lime);font-weight:800}
 
 /* light show */
 .stage{height:300px;border-radius:24px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid var(--line);background:#07070F}
 .stage .pulse{position:absolute;inset:0;opacity:0}
-.stage.live .pulse{animation:flash .7s steps(1) infinite}
-@keyframes flash{0%{background:var(--pink);opacity:.9}25%{background:var(--blue);opacity:.9}50%{background:var(--lime);opacity:.9}75%{background:var(--gold);opacity:.9}100%{opacity:.9}}
 .stage h3{position:relative;z-index:1;font-size:20px;font-weight:800;text-shadow:0 2px 20px rgba(0,0,0,.5)}
 .eqbig{display:flex;gap:6px;align-items:flex-end;height:70px;position:relative;z-index:1}
 .eqbig i{width:9px;border-radius:5px;background:#fff;animation:eq .8s ease-in-out infinite}
@@ -93,10 +105,12 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
 .mbtn{background:#0E0F22;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font:800 13px/1 inherit;cursor:pointer}
 .mbtn.on{background:var(--blue);border-color:var(--blue)}
 .stage.full{position:fixed;inset:0;height:100dvh;width:100vw;border-radius:0;z-index:60;border:0}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px}
+.sw{width:46px;height:27px;border-radius:30px;background:#0E0F22;border:1px solid var(--line);position:relative;cursor:pointer;flex:0 0 auto}
+.sw i{position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:var(--mut);transition:.15s}
+.sw.on{background:var(--lime);border-color:var(--lime)}.sw.on i{left:21px;background:#07160F}
 
 /* queue */
-.now{display:flex;align-items:center;gap:13px}
-.art{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--blue));flex:0 0 auto;display:grid;place-items:center;font-size:24px}
 .q{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .q .num{color:var(--mut);font-weight:800;width:18px}
 .q .meta{flex:1;min-width:0}.q .meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -104,16 +118,21 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
 .vote{background:rgba(59,232,176,.14);color:var(--lime);border:0;border-radius:12px;font-weight:800;padding:8px 12px;cursor:pointer;font-size:14px}
 .add{display:flex;gap:8px;margin-top:14px}
 .add input{flex:1;background:#0E0F22;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font:inherit;font-size:14px}
-.add button{background:var(--blue);border:0;border-radius:12px;color:#fff;font-weight:800;padding:0 16px;cursor:pointer}
+.add button{background:var(--blue);border:0;border-radius:12px;color:#fff;font-weight:800;padding:0 16px;cursor:pointer;font-family:inherit}
+.empty{color:var(--mut);font-size:14px;padding:16px 0 4px;text-align:center}
 
 /* walkie */
 .ptt{width:210px;height:210px;border-radius:50%;margin:16px auto;display:grid;place-items:center;cursor:pointer;user-select:none;
  background:radial-gradient(circle at 50% 35%,#2A2D55,#12132A);border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:19px;text-align:center}
 .ptt.on{background:radial-gradient(circle at 50% 35%,var(--coral),#B83417);border-color:var(--coral);box-shadow:0 0 0 0 rgba(255,107,74,.5);animation:ring 1.1s infinite}
 @keyframes ring{to{box-shadow:0 0 0 40px rgba(255,107,74,0)}}
-.ppl{display:flex;gap:-8px;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px 12px;font-size:13px;margin:4px 6px 0 0}
 .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0B0B18}
+
+/* buzzer */
+.buzz{width:100%;height:120px;border-radius:20px;border:0;font:900 26px/1 inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--coral),var(--pink))}
+.buzz:disabled{opacity:.6}
+.winner{text-align:center;font-size:18px;font-weight:800;margin:14px 0 0;min-height:24px}
 
 /* lock screen */
 .lockwrap{text-align:center;padding:26px 10px}
@@ -125,6 +144,8 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
 .feat-list li{padding:9px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 .feat-list b{color:var(--ink)}
 .proto{text-align:center;color:var(--mut);font-size:11.5px;margin-top:22px;opacity:.7}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#0B0B18;border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:30px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
+.toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -134,20 +155,82 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
 <section class="view on" id="home">
   <div class="top">
     <div class="brand"><span class="mark"><span class="bars"><i></i><i></i><i></i><i></i></span></span><b>RUBIX VIBE</b></div>
-    <span class="room"><span class="dot"></span>Room AX7 · 12 here</span>
+    <button class="room" id="roomPill" onclick="open_('connect')"><span class="dot"></span><span id="roomTxt">Tap to connect</span></button>
   </div>
   <div class="hero">
     <h1>One room.<br><span>Everyone's in.</span></h1>
-    <p>Your phones join one party over Wi‑Fi, hotspot or Bluetooth — no data needed.</p>
+    <p>Your phones join one party over Wi‑Fi or a hotspot — no internet needed.</p>
   </div>
   <div class="join" id="join"></div>
   <div class="grid" id="grid"></div>
 </section>
 
+<!-- CONNECT -->
+<section class="view" id="connect">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="fhead"><span class="ic c-violet">📶</span><div><h2>Join the party</h2><p>Everyone on the same Wi‑Fi or one person's hotspot.</p></div></div>
+
+  <div class="panel">
+    <div class="lab">YOUR NAME</div>
+    <input class="inp" id="nameIn" maxlength="18" placeholder="e.g. Abraham" autocomplete="off">
+  </div>
+
+  <div id="pickRole">
+    <div class="panel">
+      <div class="lab">START THE ROOM (one phone does this)</div>
+      <p class="hint" style="margin-top:0">Be the host — everyone else joins you. Best on the phone sharing the hotspot.</p>
+      <button class="btn p" style="width:100%" onclick="beHost()">Start a party</button>
+    </div>
+    <div class="panel">
+      <div class="lab">OR JOIN SOMEONE</div>
+      <p class="hint" style="margin-top:0">The host made a room already? Join it.</p>
+      <button class="btn s" style="width:100%" onclick="beGuest()">Join a party</button>
+    </div>
+  </div>
+
+  <!-- HOST: add a phone -->
+  <div id="hostBox" style="display:none">
+    <div class="panel">
+      <div class="lab">ADD A PHONE</div>
+      <ol class="steps">
+        <li>Tap <b>Make an invite</b>, then <b>Copy</b> it and send it to that phone (hotspot chat, AirDrop, anything).</li>
+        <li>They paste it, tap Join, and send you back <b>their reply code</b>.</li>
+        <li>Paste their reply below and tap <b>Connect them</b>.</li>
+      </ol>
+      <button class="btn p" style="width:100%;margin-top:12px" id="mkInvite" onclick="hostMakeInvite()">Make an invite</button>
+      <textarea class="code" id="hostOffer" style="margin-top:10px;display:none" readonly></textarea>
+      <div class="row2" id="hostOfferRow" style="display:none"><button class="btn s" onclick="copyEl('hostOffer')">Copy invite</button></div>
+      <textarea class="code" id="hostAnswer" style="margin-top:10px;display:none" placeholder="Paste their reply code here"></textarea>
+      <div class="row2" id="hostAnswerRow" style="display:none"><button class="btn p" onclick="hostConnect()">Connect them</button></div>
+    </div>
+    <div class="panel">
+      <div class="lab">IN THE ROOM</div>
+      <div id="hostRoster" class="empty">Just you so far.</div>
+    </div>
+  </div>
+
+  <!-- GUEST: join -->
+  <div id="guestBox" style="display:none">
+    <div class="panel">
+      <div class="lab">JOIN</div>
+      <ol class="steps">
+        <li>Paste the <b>invite</b> the host sent you below, then tap <b>Join</b>.</li>
+        <li>Copy <b>your reply code</b> and send it back to the host.</li>
+        <li>They connect you — you're in.</li>
+      </ol>
+      <textarea class="code" id="guestOffer" style="margin-top:12px" placeholder="Paste the host's invite here"></textarea>
+      <div class="row2"><button class="btn p" onclick="guestJoin()">Join</button></div>
+      <textarea class="code" id="guestAnswer" style="margin-top:10px;display:none" readonly></textarea>
+      <div class="row2" id="guestAnswerRow" style="display:none"><button class="btn s" onclick="copyEl('guestAnswer')">Copy my reply</button></div>
+      <p class="hint" id="guestState"></p>
+    </div>
+  </div>
+</section>
+
 <!-- LIGHT SHOW -->
 <section class="view" id="light">
   <button class="back" onclick="home()">‹ Back</button>
-  <div class="fhead"><span class="ic c-pink">✨</span><div><h2>Light Show</h2><p>Turn your phone into a light — pick a colour or dance to the beat.</p></div></div>
+  <div class="fhead"><span class="ic c-pink">✨</span><div><h2>Light Show</h2><p>Pick a colour — glow it alone, or glow it across the whole room.</p></div></div>
   <div class="stage" id="stage"><div class="pulse" id="pulse"></div>
     <div style="text-align:center;position:relative;z-index:1">
       <div class="eqbig"><i style="height:30%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:95%"></i><i style="height:40%"></i><i style="height:70%"></i><i style="height:60%"></i></div>
@@ -155,14 +238,15 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
     </div>
   </div>
   <div class="panel">
-    <div style="font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.04em;margin-bottom:10px">COLOUR — your screen glows this</div>
+    <div class="lab">COLOUR — your screen glows this</div>
     <div class="swatches" id="sw"></div>
     <div class="modes">
       <button class="mbtn on" id="mSolid" onclick="setMode('solid')">Solid</button>
       <button class="mbtn" id="mBeat" onclick="setMode('beat')">Beat cycle</button>
       <button class="mbtn" id="mTorch" onclick="toggleTorch()">🔦 Torch (white)</button>
     </div>
-    <p class="note" style="margin:12px 0 0">Colours come from the screen — the camera torch is white only. In a room, every phone can glow one colour together, or each a different one.</p>
+    <div class="toggle"><span>Sync to the whole room</span><div class="sw" id="syncSw" onclick="toggleSync()"><i></i></div></div>
+    <p class="note" style="margin:10px 0 0">With sync on, your colour and mode set every connected phone at once. The camera torch is white only.</p>
   </div>
   <div class="dock"><div class="in">
     <button class="btn p" id="lightBtn" onclick="toggleLight()">Go full‑screen light</button>
@@ -174,43 +258,37 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
   <button class="back" onclick="home()">‹ Back</button>
   <div class="fhead"><span class="ic c-lime">🎵</span><div><h2>Shared Queue</h2><p>Anyone adds a song. The room votes what plays next.</p></div></div>
   <div class="panel">
-    <div class="now"><div class="art">▶</div><div><div style="font-size:12px;color:var(--lime);font-weight:800">NOW PLAYING</div><b style="font-size:17px">Essence — Wizkid</b><div style="font-size:12.5px;color:var(--mut)">added by Ama</div></div></div>
-  </div>
-  <div class="panel">
-    <div style="font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.04em">UP NEXT</div>
+    <div class="lab">UP NEXT — most votes first</div>
     <div id="qlist"></div>
     <div class="add"><input id="qin" placeholder="Add a song…" onkeydown="if(event.key==='Enter')addSong()"><button onclick="addSong()">Add</button></div>
+    <p class="note" id="qNote" style="margin:12px 0 0">Connect a room so the list is shared. On your own, it's just your list.</p>
   </div>
 </section>
 
 <!-- GROUP GAMES -->
 <section class="view" id="games">
   <button class="back" onclick="home()">‹ Back</button>
-  <div class="fhead"><span class="ic c-gold">🎮</span><div><h2>Group Games</h2><p>The laptop is the screen. Phones are the buzzers.</p></div></div>
+  <div class="fhead"><span class="ic c-gold">🎮</span><div><h2>Group Games</h2><p>Everyone's phone is a buzzer. First tap wins the round.</p></div></div>
   <div class="panel">
-    <div style="font-size:12px;color:var(--mut);font-weight:800">LOBBY · 5 players</div>
-    <div style="margin-top:10px">
-      <span class="chip"><span class="av" style="background:var(--coral)">A</span>Abraham</span>
-      <span class="chip"><span class="av" style="background:var(--blue)">K</span>Kwesi</span>
-      <span class="chip"><span class="av" style="background:var(--lime)">A</span>Ama</span>
-      <span class="chip"><span class="av" style="background:var(--pink)">E</span>Efua</span>
-      <span class="chip"><span class="av" style="background:var(--violet)">Y</span>Yaw</span>
-    </div>
+    <div class="lab">IN THE LOBBY</div>
+    <div id="gameRoster" class="empty">Connect a room to play together.</div>
   </div>
   <div class="panel" style="text-align:center">
-    <p style="color:var(--mut);margin:0 0 14px;font-size:14px">Trivia round starting — tap when you know it</p>
-    <button class="btn p" style="width:100%" onclick="buzz(this)">BUZZ!</button>
+    <p style="color:var(--mut);margin:0 0 14px;font-size:14px" id="buzzMsg">Tap the moment you know the answer.</p>
+    <button class="buzz" id="buzzBtn" onpointerdown="buzz()">BUZZ!</button>
+    <div class="winner" id="winner"></div>
+    <button class="btn s" style="width:100%;margin-top:14px;display:none" id="resetBuzz" onclick="resetRound()">New round</button>
   </div>
 </section>
 
 <!-- WALKIE TALKIE -->
 <section class="view" id="walkie">
   <button class="back" onclick="home()">‹ Back</button>
-  <div class="fhead"><span class="ic c-blue">📻</span><div><h2>Walkie‑Talkie</h2><p>Push to talk to everyone nearby. No data.</p></div></div>
+  <div class="fhead"><span class="ic c-blue">📻</span><div><h2>Walkie‑Talkie</h2><p>Hold to talk — a quick voice blip to everyone in the room.</p></div></div>
   <div class="panel" style="text-align:center">
-    <div style="font-size:12px;color:var(--mut);font-weight:800">CHANNEL · The Squad</div>
+    <div class="lab" id="chanLab">NOBODY CONNECTED YET</div>
     <div class="ptt" id="ptt">Hold<br>to talk</div>
-    <div id="pttTxt" class="note">4 friends on this channel</div>
+    <div id="pttTxt" class="note">Connect a room first, then hold the button.</div>
   </div>
 </section>
 
@@ -220,13 +298,12 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
   <div class="lockwrap">
     <div class="big">🔒</div>
     <h2>Party Sync</h2>
-    <p>The headline feature — everyone hears the same song at the same time, each in their own earphones or speaker.</p>
+    <p>The headline feature — everyone hears the same song at the same time, each in their own earphones.</p>
     <ul class="feat-list">
       <li><b>One playlist, every ear.</b> The DJ phone streams; everyone else just listens.</li>
-      <li><b>Each on their own.</b> Your Bluetooth earphones, your volume.</li>
-      <li><b>Runs on RUBIX RELAY</b> — over Wi‑Fi, a hotspot or Bluetooth, no data.</li>
+      <li><b>Tight timing</b> needs the installed RUBIX VIBE app, so it's coming with that build.</li>
     </ul>
-    <p class="note" style="margin-top:18px">Locked — unlock from the admin page when it's ready.</p>
+    <p class="note" style="margin-top:18px">Locked — unlocks from the admin page when the app build ships.</p>
   </div>
 </section>
 
@@ -239,99 +316,321 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
     <p>Everyone's party photos pop up live on the big laptop screen as they're taken.</p>
     <ul class="feat-list">
       <li><b>Snap and it appears.</b> No sending, no uploading to the internet.</li>
-      <li><b>One live wall.</b> The laptop shows the whole room's night.</li>
       <li><b>Private to the room</b> — photos never leave the Wi‑Fi.</li>
     </ul>
-    <p class="note" style="margin-top:18px">Locked — unlock from the admin page when it's ready.</p>
+    <p class="note" style="margin-top:18px">Locked — unlocks from the admin page when it's ready.</p>
   </div>
 </section>
 
-<p class="proto">Design preview · RUBIX STUDIOS · the live syncing runs on the RUBIX RELAY engine</p>
+<p class="proto">RUBIX STUDIOS · live syncing runs phone‑to‑phone over Wi‑Fi or a hotspot</p>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-const FEATURES=[
- {id:'sync', ic:'🎧', c:'coral', n:'Party Sync', d:'Same song in every headphone', lock:true},
- {id:'light',ic:'✨', c:'pink',  n:'Light Show', d:'Phones flash to the beat'},
- {id:'queue',ic:'🎵', c:'lime',  n:'Shared Queue', d:'Add songs, vote next'},
- {id:'games',ic:'🎮', c:'gold',  n:'Group Games', d:'Phones are the buzzers'},
- {id:'walkie',ic:'📻',c:'blue',  n:'Walkie‑Talkie', d:'Push to talk nearby'},
- {id:'photo',ic:'📸', c:'violet',n:'Photo Wall', d:'Live pics on the big screen', lock:true},
-];
-const grid=document.getElementById('grid');
-FEATURES.forEach(f=>{
- const b=document.createElement('button');
- b.className='tile'+(f.lock?' lock':'');
- b.onclick=()=>open_(f.id);
- b.innerHTML=`<span class="glow g-${f.c}"></span>`+(f.lock?'<span class="lockchip">🔒 Locked</span>':'')+
-  `<span class="ic c-${f.c}">${f.ic}</span><div><h3>${f.n}</h3><p>${f.d}</p></div>`;
- grid.appendChild(b);
-});
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 
-/* how to join — shown by device */
-(function(){
- var el=document.getElementById('join'); if(!el) return;
- var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(ios){
-  el.innerHTML='<span class="j-ic">\uD83D\uDCF1</span><div><b>iPhone &amp; iPad:</b> no App Store needed \u2014 just keep this page open. Everyone must be on the <b>same Wi\u2011Fi</b>, or one person turns on their <b>personal hotspot</b> and the others join it. That\'s how your phone joins the party.</div>';
- }else{
-  el.innerHTML='<span class="j-ic">\u2728</span><div><b>You\'re all set.</b> VIBE runs right on your phone and joins the party on its own \u2014 over Wi\u2011Fi, a hotspot or Bluetooth. <span class="jmut">No internet needed.</span></div>';
- }
-})();
-function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
+/* ---------- views ---------- */
+function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});var el=$(id);if(el)el.classList.add('on');window.scrollTo(0,0);}
 function open_(id){show(id);}
 function home(){show('home');lightStop();}
+var toastT;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
+function copyEl(id){var el=$(id);el.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  if(navigator.clipboard){navigator.clipboard.writeText(el.value).then(function(){toast('Copied — now send it over.');},function(){});return;}
+  toast(ok?'Copied — now send it over.':'Select the text and copy it.');}
 
-/* light show */
-const COLORS=['#FF4D9D','#4D6BFF','#3BE8B0','#FFC24B','#FF6B4A','#A66BFF','#FFFFFF'];
-let curColor=COLORS[0],lightMode='solid',beatTimer=null,torchTrack=null,fullOn=false;
-const sw=document.getElementById('sw');
-COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i===0?' on':'');b.style.background=c;b.setAttribute('aria-label',c);b.onclick=()=>pickColor(c,b);sw.appendChild(b);});
-function pickColor(c,el){curColor=c;document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('on'));el.classList.add('on');if(fullOn&&lightMode==='solid')paintSolid();}
-function paintSolid(){const p=document.getElementById('pulse');p.style.animation='none';p.style.background=curColor;p.style.opacity='.95';}
-function setMode(m){lightMode=m;document.getElementById('mSolid').classList.toggle('on',m==='solid');document.getElementById('mBeat').classList.toggle('on',m==='beat');if(fullOn)applyMode();}
-function applyMode(){const p=document.getElementById('pulse');clearInterval(beatTimer);beatTimer=null;
-  if(lightMode==='beat'){let i=0;beatTimer=setInterval(()=>{p.style.background=COLORS[i%COLORS.length];p.style.opacity='.95';i++;},420);}
-  else paintSolid();}
-function toggleLight(){fullOn?lightStop():lightStart();}
-function lightStart(){fullOn=true;const s=document.getElementById('stage');s.classList.add('full');s.onclick=lightStop;
-  document.getElementById('stageTxt').textContent='Tap to stop';document.getElementById('lightBtn').textContent='Stop';applyMode();}
-function lightStop(){fullOn=false;clearInterval(beatTimer);beatTimer=null;torchOff();
-  const s=document.getElementById('stage');if(s){s.classList.remove('full');s.onclick=null;}
-  const p=document.getElementById('pulse');if(p){p.style.animation='none';p.style.opacity='0';}
-  const t=document.getElementById('stageTxt');if(t)t.textContent='Pick a colour, then go full screen';
-  const b=document.getElementById('lightBtn');if(b)b.textContent='Go full‑screen light';}
-function torchOff(){const btn=document.getElementById('mTorch');if(torchTrack){try{torchTrack.applyConstraints({advanced:[{torch:false}]});}catch(e){}try{torchTrack.stop();}catch(e){}torchTrack=null;}if(btn){btn.classList.remove('on');btn.textContent='🔦 Torch (white)';}}
-async function toggleTorch(){
-  const btn=document.getElementById('mTorch');
-  if(torchTrack){torchOff();return;}
-  try{
-    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    const tr=st.getVideoTracks()[0];const cap=tr.getCapabilities?tr.getCapabilities():{};
-    if(cap&&cap.torch){await tr.applyConstraints({advanced:[{torch:true}]});torchTrack=tr;btn.classList.add('on');btn.textContent='🔦 Torch ON';}
-    else{tr.stop();btn.textContent='No torch here';setTimeout(()=>btn.textContent='🔦 Torch (white)',1800);}
-  }catch(e){btn.textContent='Allow camera for torch';setTimeout(()=>btn.textContent='🔦 Torch (white)',1800);}
+/* ---------- feature tiles ---------- */
+var FEATURES=[
+ {id:'sync', ic:'🎧', c:'coral', n:'Party Sync', d:'Same song in every headphone', lock:true},
+ {id:'light',ic:'✨', c:'pink',  n:'Light Show', d:'Glow one colour together'},
+ {id:'queue',ic:'🎵', c:'lime',  n:'Shared Queue', d:'Add songs, vote next'},
+ {id:'games',ic:'🎮', c:'gold',  n:'Group Games', d:'Phones are the buzzers'},
+ {id:'walkie',ic:'📻',c:'blue',  n:'Walkie‑Talkie', d:'Hold to talk'},
+ {id:'photo',ic:'📸', c:'violet',n:'Photo Wall', d:'Live pics on the big screen', lock:true}
+];
+(function(){var grid=$('grid');FEATURES.forEach(function(f){var b=document.createElement('button');b.className='tile'+(f.lock?' lock':'');b.onclick=function(){open_(f.id);};
+ b.innerHTML='<span class="glow g-'+f.c+'"></span>'+(f.lock?'<span class="lockchip">🔒 Locked</span>':'')+'<span class="ic c-'+f.c+'">'+f.ic+'</span><div><h3>'+f.n+'</h3><p>'+f.d+'</p></div>';
+ grid.appendChild(b);});})();
+
+/* ---------- how to join note (by device) ---------- */
+(function(){var el=$('join');if(!el)return;
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios){el.innerHTML='<span class="j-ic">\uD83D\uDCF1</span><div><b>iPhone &amp; iPad:</b> no App Store needed \u2014 keep this page open. Everyone on the <b>same Wi\u2011Fi</b>, or one person shares a <b>hotspot</b> and the rest join it. Then tap <b>Connect</b> above.</div>';}
+ else{el.innerHTML='<span class="j-ic">\u2728</span><div><b>Get everyone on one network.</b> Same Wi\u2011Fi, or one phone\u2019s hotspot \u2014 no internet needed. Then tap <b>Connect</b> above to start or join a room.</div>';}
+})();
+
+/* =========================================================
+   REAL ROOM ENGINE  —  WebRTC data channel, no server
+   Host accepts many guests (star) and relays messages
+   between them. Guest holds one link to the host.
+   Signalling is copy/paste codes over the hotspot.
+   ========================================================= */
+var ROLE=null;            // 'host' | 'guest' | null
+var myName='';
+var peers=[];             // host: [{pc,dc,name}]  guest: [{pc,dc}] (just the host)
+var roster=[];            // names currently in the room (host-authoritative)
+var pendingPC=null;       // host: PC waiting for an answer
+
+function iceDone(pc){return new Promise(function(res){
+  if(pc.iceGatheringState==='complete')return res();
+  var t=setTimeout(res,2500); // ship what we have if gathering stalls
+  pc.onicegatheringstatechange=function(){if(pc.iceGatheringState==='complete'){clearTimeout(t);res();}};
+});}
+function enc(desc){return btoa(JSON.stringify({t:desc.type,s:desc.sdp}));}
+function dec(code){try{var o=JSON.parse(atob(code.trim()));if(!o||!o.t||!o.s)return null;return {type:o.t,sdp:o.s};}catch(e){return null;}}
+
+function updRoom(){
+  var pill=$('roomPill'),txt=$('roomTxt');
+  var n=liveCount();
+  if(ROLE&&n>0){pill.classList.add('live');txt.textContent=n+' in the room';}
+  else if(ROLE){pill.classList.add('live');txt.textContent='Waiting for phones…';}
+  else{pill.classList.remove('live');txt.textContent='Tap to connect';}
+  drawRoster();
+}
+function liveCount(){
+  var open=peers.filter(function(p){return p.dc&&p.dc.readyState==='open';}).length;
+  if(ROLE==='host')return open+1;            // guests + me
+  return open?roster.length||2:0;            // guest: trust roster from host
+}
+function drawRoster(){
+  var names=rosterNames();
+  var hr=$('hostRoster');
+  if(hr){hr.className=names.length?'':'empty';hr.innerHTML=names.length?names.map(chipHTML).join(''):'Just you so far.';}
+  var gr=$('gameRoster');
+  if(gr){if(!ROLE){gr.className='empty';gr.textContent='Connect a room to play together.';}
+    else{gr.className=names.length?'':'empty';gr.innerHTML=names.length?names.map(chipHTML).join(''):'Just you so far.';}}
+  var cl=$('chanLab');if(cl)cl.textContent=ROLE?((names.length)+' on the channel'):'NOBODY CONNECTED YET';
+}
+function rosterNames(){
+  if(ROLE==='host'){return [myName].concat(peers.filter(function(p){return p.dc&&p.dc.readyState==='open';}).map(function(p){return p.name||'Guest';}));}
+  if(ROLE==='guest'){return roster.slice();}
+  return [];
+}
+var AVCOL=['#FF6B4A','#4D6BFF','#3BE8B0','#FF4D9D','#A66BFF','#FFC24B'];
+function chipHTML(n,i){var ltr=(n||'?').trim().charAt(0).toUpperCase()||'?';return '<span class="chip"><span class="av" style="background:'+AVCOL[i%AVCOL.length]+'">'+ltr+'</span>'+esc(n)+'</span>';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---- role setup ---- */
+function readName(){var v=($('nameIn').value||'').trim().slice(0,18);myName=v||'Guest';return myName;}
+function beHost(){readName();ROLE='host';$('pickRole').style.display='none';$('hostBox').style.display='';$('guestBox').style.display='none';updRoom();toast('Room started. Add a phone to invite someone.');}
+function beGuest(){readName();ROLE='guest';$('pickRole').style.display='none';$('guestBox').style.display='';$('hostBox').style.display='none';updRoom();}
+
+/* ---- HOST: create an invite for one guest ---- */
+function wireChannel(dc,peer){
+  dc.onopen=function(){updRoom();
+    if(ROLE==='host'){ // tell the new guest the current room + state
+      sendTo(dc,{t:'roster',names:rosterNames()});
+      sendTo(dc,{t:'q',list:QUEUE});
+      // announce to everyone
+      broadcast({t:'roster',names:rosterNames()});
+      drawRoster();
+    } else {
+      sendTo(dc,{t:'hello',name:myName});
+    }
+  };
+  dc.onclose=function(){if(ROLE==='host'){peers=peers.filter(function(p){return p.dc!==dc;});broadcast({t:'roster',names:rosterNames()});}updRoom();};
+  dc.onmessage=function(ev){onMsg(ev.data,peer,dc);};
+}
+function hostMakeInvite(){
+  var pc=new RTCPeerConnection(ICE);
+  var dc=pc.createDataChannel('vibe');
+  var peer={pc:pc,dc:dc,name:null};
+  wireChannel(dc,peer);
+  pendingPC={pc:pc,peer:peer};
+  pc.createOffer().then(function(o){return pc.setLocalDescription(o);}).then(function(){return iceDone(pc);}).then(function(){
+    var ta=$('hostOffer');ta.value=enc(pc.localDescription);ta.style.display='';$('hostOfferRow').style.display='';
+    $('hostAnswer').style.display='';$('hostAnswerRow').style.display='';
+    $('mkInvite').textContent='Make another invite';
+    toast('Invite ready — Copy it and send it over.');
+  });
+}
+function hostConnect(){
+  var code=$('hostAnswer').value;var ans=dec(code);
+  if(!ans||!pendingPC){toast('That reply code didn\u2019t read. Paste the whole thing.');return;}
+  pendingPC.pc.setRemoteDescription(ans).then(function(){
+    peers.push(pendingPC.peer);
+    $('hostAnswer').value='';$('hostOffer').value='';$('hostOffer').style.display='none';$('hostOfferRow').style.display='none';$('hostAnswer').style.display='none';$('hostAnswerRow').style.display='none';
+    pendingPC=null;toast('Connecting that phone…');
+  }).catch(function(){toast('That reply didn\u2019t match this invite. Make a new invite.');});
 }
 
-/* queue */
-let QUEUE=[{t:'Last Last',a:'Burna Boy',v:8},{t:'Kwaku the Traveller',a:'Black Sherif',v:6},{t:'Sability',a:'Ayra Starr',v:3}];
-function drawQ(){const l=document.getElementById('qlist');l.innerHTML='';QUEUE.sort((a,b)=>b.v-a.v).forEach((s,i)=>{
- const d=document.createElement('div');d.className='q';
- d.innerHTML=`<span class="num">${i+1}</span><div class="meta"><b></b><span></span></div>`;
- d.querySelector('b').textContent=s.t;d.querySelector('span').textContent=s.a;
- const v=document.createElement('button');v.className='vote';v.textContent='▲ '+s.v;v.onclick=()=>{s.v++;drawQ();};
- d.appendChild(v);l.appendChild(d);});}
-function addSong(){const i=document.getElementById('qin');const val=i.value.trim();if(!val)return;QUEUE.push({t:val,a:'added by you',v:1});i.value='';drawQ();}
-drawQ();
+/* ---- GUEST: answer the host's invite ---- */
+function guestJoin(){
+  var off=dec($('guestOffer').value);
+  if(!off){toast('That invite didn\u2019t read. Paste the whole code.');return;}
+  var pc=new RTCPeerConnection(ICE);
+  var peer={pc:pc,dc:null};
+  pc.ondatachannel=function(ev){peer.dc=ev.channel;wireChannel(ev.channel,peer);};
+  peers=[peer];
+  pc.setRemoteDescription(off).then(function(){return pc.createAnswer();}).then(function(a){return pc.setLocalDescription(a);}).then(function(){return iceDone(pc);}).then(function(){
+    $('guestAnswer').value=enc(pc.localDescription);$('guestAnswer').style.display='';$('guestAnswerRow').style.display='';
+    $('guestState').textContent='Reply ready — copy it to the host. You\u2019ll connect once they add it.';
+  }).catch(function(){toast('Couldn\u2019t read that invite. Ask for a fresh one.');});
+}
 
-/* games */
-function buzz(b){b.textContent='⚡ BUZZED — you\'re first!';b.style.filter='brightness(1.2)';setTimeout(()=>{b.textContent='BUZZ!';b.style.filter='';},1400);}
+/* ---- messaging ---- */
+function sendTo(dc,obj){try{if(dc&&dc.readyState==='open')dc.send(JSON.stringify(obj));}catch(e){}}
+function broadcast(obj,except){peers.forEach(function(p){if(p.dc&&p.dc!==except)sendTo(p.dc,obj);});}
+function sendUp(obj){ // guest -> host, or host acts locally + relays
+  if(ROLE==='guest'){if(peers[0])sendTo(peers[0].dc,obj);}
+  else if(ROLE==='host'){handleHost(obj,null);}
+}
+function onMsg(data,peer,dc){
+  var m;try{m=JSON.parse(data);}catch(e){return;}
+  if(ROLE==='host')handleHost(m,peer||{dc:dc});
+  else handleGuest(m);
+}
+function handleHost(m,from){
+  switch(m.t){
+    case 'hello': if(from)from.name=m.name||'Guest'; broadcast({t:'roster',names:rosterNames()}); drawRoster(); updRoom(); break;
+    case 'light': applyLight(m); broadcast(m, from&&from.dc); break;
+    case 'q+': queueAdd(m.title,m.by); break;             // queueAdd broadcasts
+    case 'qv': queueVote(m.id); break;
+    case 'buzz': hostBuzz(m.name); break;
+    case 'voice': broadcast(m, from&&from.dc); playVoice(m.d); break;
+  }
+}
+function handleGuest(m){
+  switch(m.t){
+    case 'roster': roster=m.names||[]; drawRoster(); updRoom(); break;
+    case 'light': applyLight(m); break;
+    case 'q': QUEUE=m.list||[]; drawQ(); break;
+    case 'buzzed': showWinner(m.name); break;
+    case 'buzzreset': clearWinner(); break;
+    case 'voice': playVoice(m.d); break;
+  }
+}
 
-/* walkie */
-const ptt=document.getElementById('ptt');
-function talk(on){ptt.classList.toggle('on',on);ptt.innerHTML=on?'● LIVE<br>talking':'Hold<br>to talk';document.getElementById('pttTxt').textContent=on?'You\'re on air':'4 friends on this channel';}
-['mousedown','touchstart'].forEach(e=>ptt.addEventListener(e,ev=>{ev.preventDefault();talk(true);}));
-['mouseup','mouseleave','touchend','touchcancel'].forEach(e=>ptt.addEventListener(e,()=>talk(false)));
+/* =========================================================
+   LIGHT SHOW  (syncs across the room when sync is on)
+   ========================================================= */
+var COLORS=['#FF4D9D','#4D6BFF','#3BE8B0','#FFC24B','#FF6B4A','#A66BFF','#FFFFFF'];
+var curColor=COLORS[0],lightMode='solid',beatTimer=null,torchTrack=null,fullOn=false,syncOn=false;
+(function(){var sw=$('sw');COLORS.forEach(function(c,i){var b=document.createElement('button');b.className='swatch'+(i===0?' on':'');b.style.background=c;b.setAttribute('aria-label',c);b.onclick=function(){pickColor(c,b);};sw.appendChild(b);});})();
+function toggleSync(){if(!ROLE){toast('Connect a room first to sync everyone.');return;}syncOn=!syncOn;$('syncSw').classList.toggle('on',syncOn);if(syncOn)pushLight();}
+function pushLight(){if(syncOn&&ROLE)sendUp({t:'light',color:curColor,mode:lightMode,on:fullOn});}
+function applyLight(m){ // from the room
+  curColor=m.color||curColor;lightMode=m.mode||lightMode;
+  document.querySelectorAll('.swatch').forEach(function(s){s.classList.toggle('on',s.style.background===rgbOf(curColor));});
+  $('mSolid').classList.toggle('on',lightMode==='solid');$('mBeat').classList.toggle('on',lightMode==='beat');
+  if(m.on&&!fullOn)lightStart(true);else if(!m.on&&fullOn)lightStop(true);else if(fullOn)applyMode();
+}
+function rgbOf(hex){ // normalize for comparison against style.background
+  return hex;
+}
+function pickColor(c,el){curColor=c;document.querySelectorAll('.swatch').forEach(function(s){s.classList.remove('on');});if(el)el.classList.add('on');if(fullOn&&lightMode==='solid')paintSolid();pushLight();}
+function paintSolid(){var p=$('pulse');p.style.animation='none';p.style.background=curColor;p.style.opacity='.95';}
+function setMode(m){lightMode=m;$('mSolid').classList.toggle('on',m==='solid');$('mBeat').classList.toggle('on',m==='beat');if(fullOn)applyMode();pushLight();}
+function applyMode(){var p=$('pulse');clearInterval(beatTimer);beatTimer=null;
+  if(lightMode==='beat'){var i=0;beatTimer=setInterval(function(){p.style.background=COLORS[i%COLORS.length];p.style.opacity='.95';i++;},420);}
+  else paintSolid();}
+function toggleLight(){fullOn?lightStop():lightStart();}
+function lightStart(fromRoom){fullOn=true;var s=$('stage');s.classList.add('full');s.onclick=function(){lightStop();};
+  $('stageTxt').textContent='Tap to stop';$('lightBtn').textContent='Stop';applyMode();if(!fromRoom)pushLight();}
+function lightStop(fromRoom){fullOn=false;clearInterval(beatTimer);beatTimer=null;torchOff();
+  var s=$('stage');if(s){s.classList.remove('full');s.onclick=null;}
+  var p=$('pulse');if(p){p.style.animation='none';p.style.opacity='0';}
+  var t=$('stageTxt');if(t)t.textContent='Pick a colour, then go full screen';
+  var b=$('lightBtn');if(b)b.textContent='Go full‑screen light';if(!fromRoom)pushLight();}
+function torchOff(){var btn=$('mTorch');if(torchTrack){try{torchTrack.applyConstraints({advanced:[{torch:false}]});}catch(e){}try{torchTrack.stop();}catch(e){}torchTrack=null;}if(btn){btn.classList.remove('on');btn.textContent='🔦 Torch (white)';}}
+function toggleTorch(){
+  var btn=$('mTorch');
+  if(torchTrack){torchOff();return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){
+    var tr=st.getVideoTracks()[0];var cap=tr.getCapabilities?tr.getCapabilities():{};
+    if(cap&&cap.torch){tr.applyConstraints({advanced:[{torch:true}]});torchTrack=tr;btn.classList.add('on');btn.textContent='🔦 Torch ON';}
+    else{tr.stop();btn.textContent='No torch here';setTimeout(function(){btn.textContent='🔦 Torch (white)';},1800);}
+  }).catch(function(){btn.textContent='Allow camera for torch';setTimeout(function(){btn.textContent='🔦 Torch (white)';},1800);});
+}
+
+/* =========================================================
+   SHARED QUEUE  (host holds the list, everyone votes)
+   ========================================================= */
+var QUEUE=[];
+function drawQ(){var l=$('qlist');l.innerHTML='';
+ var sorted=QUEUE.slice().sort(function(a,b){return b.v-a.v;});
+ if(!sorted.length){l.innerHTML='<div class="empty">No songs yet — add the first one.</div>';return;}
+ sorted.forEach(function(s,i){
+  var d=document.createElement('div');d.className='q';
+  d.innerHTML='<span class="num">'+(i+1)+'</span><div class="meta"><b></b><span></span></div>';
+  d.querySelector('b').textContent=s.t;d.querySelector('span').textContent=s.a||'';
+  var v=document.createElement('button');v.className='vote';v.textContent='▲ '+s.v;
+  v.onclick=function(){voteSong(s.id);};
+  d.appendChild(v);l.appendChild(d);});
+}
+function addSong(){var i=$('qin');var val=(i.value||'').trim();if(!val)return;i.value='';
+  if(ROLE==='host'){queueAdd(val,myName);}
+  else if(ROLE==='guest'){sendUp({t:'q+',title:val,by:myName});}
+  else {QUEUE.push({id:rid(),t:val,a:'you',v:1});drawQ();}
+}
+function voteSong(id){
+  if(ROLE==='host'){queueVote(id);}
+  else if(ROLE==='guest'){sendUp({t:'qv',id:id});}
+  else {var s=QUEUE.filter(function(x){return x.id===id;})[0];if(s){s.v++;drawQ();}}
+}
+function queueAdd(title,by){QUEUE.push({id:rid(),t:title,a:(by||'someone'),v:1});drawQ();broadcast({t:'q',list:QUEUE});}
+function queueVote(id){var s=QUEUE.filter(function(x){return x.id===id;})[0];if(s){s.v++;drawQ();broadcast({t:'q',list:QUEUE});}}
+function rid(){return Math.random().toString(36).slice(2,9);}
+
+/* =========================================================
+   GROUP GAMES  (buzzer — host decides who was first)
+   ========================================================= */
+var roundOpen=true;
+function buzz(){
+  if(!roundOpen)return;
+  if(ROLE==='host'){hostBuzz(myName);}
+  else if(ROLE==='guest'){sendUp({t:'buzz',name:myName});roundOpen=false;$('buzzBtn').disabled=true;}
+  else {showWinner(myName);} // solo
+}
+function hostBuzz(name){
+  if(!roundOpen)return;roundOpen=false;
+  showWinner(name);broadcast({t:'buzzed',name:name});
+}
+function showWinner(name){
+  roundOpen=false;$('buzzBtn').disabled=true;
+  $('winner').textContent='⚡ '+name+' buzzed first!';
+  $('buzzMsg').textContent='Round over.';
+  if(ROLE==='host')$('resetBuzz').style.display='';
+}
+function clearWinner(){roundOpen=true;$('buzzBtn').disabled=false;$('winner').textContent='';$('buzzMsg').textContent='Tap the moment you know the answer.';$('resetBuzz').style.display='none';}
+function resetRound(){clearWinner();if(ROLE==='host')broadcast({t:'buzzreset'});}
+
+/* =========================================================
+   WALKIE-TALKIE  (hold to record a short blip, send to room)
+   ========================================================= */
+var rec=null,chunks=[],recStream=null;
+var ptt=$('ptt');
+function pttDown(){
+  if(!ROLE){toast('Connect a room first.');return;}
+  if(rec)return;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+    recStream=st;chunks=[];
+    try{rec=new MediaRecorder(st);}catch(e){toast('Recording not supported on this phone.');st.getTracks().forEach(function(t){t.stop();});return;}
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+    rec.onstop=function(){
+      var blob=new Blob(chunks,{type:(rec&&rec.mimeType)||'audio/webm'});
+      recStream.getTracks().forEach(function(t){t.stop();});recStream=null;rec=null;
+      if(blob.size>150000){toast('That blip was too long — keep it a few seconds.');return;}
+      var fr=new FileReader();fr.onload=function(){var d=fr.result;sendUp({t:'voice',d:d});};fr.readAsDataURL(blob);
+    };
+    rec.start();
+    clearTimeout(rec._cap);rec._cap=setTimeout(function(){if(rec&&rec.state!=='inactive')pttUp();},6000);
+    ptt.classList.add('on');ptt.innerHTML='● LIVE<br>talking';$('pttTxt').textContent='Recording — release to send';
+  }).catch(function(){toast('Allow the mic to talk.');});
+}
+function pttUp(){
+  ptt.classList.remove('on');ptt.innerHTML='Hold<br>to talk';
+  $('pttTxt').textContent=ROLE?'Held and released — sent to the room.':'Connect a room first.';
+  if(rec&&rec.state!=='inactive'){try{rec.stop();}catch(e){}}
+}
+function playVoice(dataUrl){try{var a=new Audio(dataUrl);a.play().catch(function(){});}catch(e){}}
+['pointerdown'].forEach(function(e){ptt.addEventListener(e,function(ev){ev.preventDefault();pttDown();});});
+['pointerup','pointerleave','pointercancel'].forEach(function(e){ptt.addEventListener(e,function(){pttUp();});});
+
+/* init */
+drawQ();updRoom();
 </script>
 </body>
 </html>
