@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIX VIBE</title>
+<meta name="claude:search" content="RUBIX VIBE — an offline party and fun hub by RUBIX STUDIOS. Everyone's phones join one room over Wi-Fi, hotspot or Bluetooth. Party sync (one song in every headphone), light show, shared song queue, group games, walkie-talkie and a live photo wall. Runs on the RUBIX RELAY engine.">
+<style>
+:root{
+ --bg:#0B0B18;--bg2:#12132A;--card:#181A34;--ink:#F4F5FF;--mut:#9BA0C9;--line:#2A2D55;
+ --blue:#4D6BFF;--coral:#FF6B4A;--lime:#3BE8B0;--pink:#FF4D9D;--gold:#FFC24B;--violet:#A66BFF;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(130% 80% at 50% -10%,#1B1840 0%,var(--bg) 55%);color:var(--ink);
+ font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;min-height:100dvh;
+ padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:clip}
+.wrap{max-width:520px;margin:0 auto;padding:20px 16px 120px}
+.view{display:none}.view.on{display:block;animation:in .22s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--violet) 55%,var(--blue));
+ display:grid;place-items:center;position:relative;overflow:hidden}
+.mark .bars{display:flex;gap:2.5px;align-items:flex-end;height:18px}
+.mark .bars i{width:3px;background:#fff;border-radius:2px;animation:eq 1s ease-in-out infinite}
+.mark .bars i:nth-child(1){height:40%;animation-delay:.0s}.mark .bars i:nth-child(2){height:95%;animation-delay:.15s}
+.mark .bars i:nth-child(3){height:60%;animation-delay:.3s}.mark .bars i:nth-child(4){height:80%;animation-delay:.45s}
+@keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+.brand b{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.room{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;background:var(--card);
+ border:1px solid var(--line);padding:7px 11px;border-radius:30px}
+.room .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.hero{margin:6px 0 20px}
+h1{font-size:clamp(32px,9vw,46px);line-height:.95;letter-spacing:-.04em;margin:0 0 8px;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:0;font-size:15.5px;max-width:34ch}
+
+/* grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border:1px solid var(--line);border-radius:22px;padding:16px 15px 17px;cursor:pointer;
+ background:var(--card);overflow:hidden;text-align:left;color:var(--ink);transition:transform .1s,border-color .15s;min-height:138px;
+ display:flex;flex-direction:column;justify-content:space-between}
+.tile:active{transform:scale(.97)}
+.tile .glow{position:absolute;inset:-40% -40% auto auto;width:120px;height:120px;border-radius:50%;filter:blur(32px);opacity:.5}
+.tile .ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:23px;position:relative;z-index:1}
+.tile h3{margin:12px 0 2px;font-size:17px;font-weight:800;letter-spacing:-.01em;position:relative;z-index:1}
+.tile p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.35;position:relative;z-index:1}
+.tile.lock{opacity:.62}
+.lockchip{position:absolute;top:12px;right:12px;z-index:2;font-size:11px;font-weight:800;color:#0B0B18;
+ background:var(--gold);border-radius:20px;padding:3px 9px;display:flex;align-items:center;gap:4px}
+.c-blue{background:rgba(77,107,255,.16);color:#9db0ff}.g-blue{background:var(--blue)}
+.c-coral{background:rgba(255,107,74,.16);color:#ff9f87}.g-coral{background:var(--coral)}
+.c-lime{background:rgba(59,232,176,.16);color:var(--lime)}.g-lime{background:var(--lime)}
+.c-pink{background:rgba(255,77,157,.16);color:#ff93c3}.g-pink{background:var(--pink)}
+.c-gold{background:rgba(255,194,75,.16);color:var(--gold)}.g-gold{background:var(--gold)}
+.c-violet{background:rgba(166,107,255,.16);color:#c9a9ff}.g-violet{background:var(--violet)}
+
+/* bottom bar */
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(180deg,transparent,#0B0B18 38%);padding:30px 16px calc(18px + env(safe-area-inset-bottom))}
+.dock .in{max-width:520px;margin:0 auto;display:flex;gap:10px}
+.btn{flex:1;appearance:none;border:0;border-radius:16px;padding:15px;font:800 16px/1 inherit;cursor:pointer}
+.btn.p{background:linear-gradient(135deg,var(--coral),var(--pink));color:#fff}
+.btn.s{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+
+/* feature screens */
+.back{background:none;border:0;color:var(--mut);font-weight:700;font-size:15px;padding:8px 0;cursor:pointer;display:flex;align-items:center;gap:6px}
+.fhead{display:flex;align-items:center;gap:13px;margin:6px 0 18px}
+.fhead .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px}
+.fhead h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.fhead p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+
+/* light show */
+.stage{height:300px;border-radius:24px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid var(--line);background:#07070F}
+.stage .pulse{position:absolute;inset:0;opacity:0}
+.stage.live .pulse{animation:flash .7s steps(1) infinite}
+@keyframes flash{0%{background:var(--pink);opacity:.9}25%{background:var(--blue);opacity:.9}50%{background:var(--lime);opacity:.9}75%{background:var(--gold);opacity:.9}100%{opacity:.9}}
+.stage h3{position:relative;z-index:1;font-size:20px;font-weight:800;text-shadow:0 2px 20px rgba(0,0,0,.5)}
+.eqbig{display:flex;gap:6px;align-items:flex-end;height:70px;position:relative;z-index:1}
+.eqbig i{width:9px;border-radius:5px;background:#fff;animation:eq .8s ease-in-out infinite}
+.eqbig i:nth-child(odd){animation-duration:.6s}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:42px;height:42px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.swatch.on{border-color:#fff;transform:scale(1.08)}
+.modes{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.mbtn{background:#0E0F22;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font:800 13px/1 inherit;cursor:pointer}
+.mbtn.on{background:var(--blue);border-color:var(--blue)}
+.stage.full{position:fixed;inset:0;height:100dvh;width:100vw;border-radius:0;z-index:60;border:0}
+
+/* queue */
+.now{display:flex;align-items:center;gap:13px}
+.art{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--blue));flex:0 0 auto;display:grid;place-items:center;font-size:24px}
+.q{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.q .num{color:var(--mut);font-weight:800;width:18px}
+.q .meta{flex:1;min-width:0}.q .meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q .meta span{font-size:12.5px;color:var(--mut)}
+.vote{background:rgba(59,232,176,.14);color:var(--lime);border:0;border-radius:12px;font-weight:800;padding:8px 12px;cursor:pointer;font-size:14px}
+.add{display:flex;gap:8px;margin-top:14px}
+.add input{flex:1;background:#0E0F22;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font:inherit;font-size:14px}
+.add button{background:var(--blue);border:0;border-radius:12px;color:#fff;font-weight:800;padding:0 16px;cursor:pointer}
+
+/* walkie */
+.ptt{width:210px;height:210px;border-radius:50%;margin:16px auto;display:grid;place-items:center;cursor:pointer;user-select:none;
+ background:radial-gradient(circle at 50% 35%,#2A2D55,#12132A);border:2px solid var(--line);color:var(--ink);font-weight:800;font-size:19px;text-align:center}
+.ptt.on{background:radial-gradient(circle at 50% 35%,var(--coral),#B83417);border-color:var(--coral);box-shadow:0 0 0 0 rgba(255,107,74,.5);animation:ring 1.1s infinite}
+@keyframes ring{to{box-shadow:0 0 0 40px rgba(255,107,74,0)}}
+.ppl{display:flex;gap:-8px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px 12px;font-size:13px;margin:4px 6px 0 0}
+.av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0B0B18}
+
+/* lock screen */
+.lockwrap{text-align:center;padding:26px 10px}
+.lockwrap .big{width:84px;height:84px;border-radius:26px;background:rgba(255,194,75,.14);color:var(--gold);display:grid;place-items:center;font-size:40px;margin:10px auto 16px}
+.lockwrap h2{margin:0 0 6px;font-size:24px;font-weight:800}
+.lockwrap p{color:var(--mut);margin:0 auto 18px;max-width:30ch}
+.note{font-size:12.5px;color:var(--mut)}
+.feat-list{list-style:none;padding:0;margin:16px 0 0;text-align:left}
+.feat-list li{padding:9px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.feat-list b{color:var(--ink)}
+.proto{text-align:center;color:var(--mut);font-size:11.5px;margin-top:22px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HOME -->
+<section class="view on" id="home">
+  <div class="top">
+    <div class="brand"><span class="mark"><span class="bars"><i></i><i></i><i></i><i></i></span></span><b>RUBIX VIBE</b></div>
+    <span class="room"><span class="dot"></span>Room AX7 · 12 here</span>
+  </div>
+  <div class="hero">
+    <h1>One room.<br><span>Everyone's in.</span></h1>
+    <p>Your phones join one party over Wi‑Fi, hotspot or Bluetooth — no data needed.</p>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- LIGHT SHOW -->
+<section class="view" id="light">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="fhead"><span class="ic c-pink">✨</span><div><h2>Light Show</h2><p>Turn your phone into a light — pick a colour or dance to the beat.</p></div></div>
+  <div class="stage" id="stage"><div class="pulse" id="pulse"></div>
+    <div style="text-align:center;position:relative;z-index:1">
+      <div class="eqbig"><i style="height:30%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:95%"></i><i style="height:40%"></i><i style="height:70%"></i><i style="height:60%"></i></div>
+      <h3 id="stageTxt" style="margin-top:16px">Pick a colour, then go full screen</h3>
+    </div>
+  </div>
+  <div class="panel">
+    <div style="font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.04em;margin-bottom:10px">COLOUR — your screen glows this</div>
+    <div class="swatches" id="sw"></div>
+    <div class="modes">
+      <button class="mbtn on" id="mSolid" onclick="setMode('solid')">Solid</button>
+      <button class="mbtn" id="mBeat" onclick="setMode('beat')">Beat cycle</button>
+      <button class="mbtn" id="mTorch" onclick="toggleTorch()">🔦 Torch (white)</button>
+    </div>
+    <p class="note" style="margin:12px 0 0">Colours come from the screen — the camera torch is white only. In a room, every phone can glow one colour together, or each a different one.</p>
+  </div>
+  <div class="dock"><div class="in">
+    <button class="btn p" id="lightBtn" onclick="toggleLight()">Go full‑screen light</button>
+  </div></div>
+</section>
+
+<!-- SHARED QUEUE -->
+<section class="view" id="queue">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="fhead"><span class="ic c-lime">🎵</span><div><h2>Shared Queue</h2><p>Anyone adds a song. The room votes what plays next.</p></div></div>
+  <div class="panel">
+    <div class="now"><div class="art">▶</div><div><div style="font-size:12px;color:var(--lime);font-weight:800">NOW PLAYING</div><b style="font-size:17px">Essence — Wizkid</b><div style="font-size:12.5px;color:var(--mut)">added by Ama</div></div></div>
+  </div>
+  <div class="panel">
+    <div style="font-size:12px;color:var(--mut);font-weight:800;letter-spacing:.04em">UP NEXT</div>
+    <div id="qlist"></div>
+    <div class="add"><input id="qin" placeholder="Add a song…" onkeydown="if(event.key==='Enter')addSong()"><button onclick="addSong()">Add</button></div>
+  </div>
+</section>
+
+<!-- GROUP GAMES -->
+<section class="view" id="games">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="fhead"><span class="ic c-gold">🎮</span><div><h2>Group Games</h2><p>The laptop is the screen. Phones are the buzzers.</p></div></div>
+  <div class="panel">
+    <div style="font-size:12px;color:var(--mut);font-weight:800">LOBBY · 5 players</div>
+    <div style="margin-top:10px">
+      <span class="chip"><span class="av" style="background:var(--coral)">A</span>Abraham</span>
+      <span class="chip"><span class="av" style="background:var(--blue)">K</span>Kwesi</span>
+      <span class="chip"><span class="av" style="background:var(--lime)">A</span>Ama</span>
+      <span class="chip"><span class="av" style="background:var(--pink)">E</span>Efua</span>
+      <span class="chip"><span class="av" style="background:var(--violet)">Y</span>Yaw</span>
+    </div>
+  </div>
+  <div class="panel" style="text-align:center">
+    <p style="color:var(--mut);margin:0 0 14px;font-size:14px">Trivia round starting — tap when you know it</p>
+    <button class="btn p" style="width:100%" onclick="buzz(this)">BUZZ!</button>
+  </div>
+</section>
+
+<!-- WALKIE TALKIE -->
+<section class="view" id="walkie">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="fhead"><span class="ic c-blue">📻</span><div><h2>Walkie‑Talkie</h2><p>Push to talk to everyone nearby. No data.</p></div></div>
+  <div class="panel" style="text-align:center">
+    <div style="font-size:12px;color:var(--mut);font-weight:800">CHANNEL · The Squad</div>
+    <div class="ptt" id="ptt">Hold<br>to talk</div>
+    <div id="pttTxt" class="note">4 friends on this channel</div>
+  </div>
+</section>
+
+<!-- LOCKED: PARTY SYNC -->
+<section class="view" id="sync">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="lockwrap">
+    <div class="big">🔒</div>
+    <h2>Party Sync</h2>
+    <p>The headline feature — everyone hears the same song at the same time, each in their own earphones or speaker.</p>
+    <ul class="feat-list">
+      <li><b>One playlist, every ear.</b> The DJ phone streams; everyone else just listens.</li>
+      <li><b>Each on their own.</b> Your Bluetooth earphones, your volume.</li>
+      <li><b>Runs on RUBIX RELAY</b> — over Wi‑Fi, a hotspot or Bluetooth, no data.</li>
+    </ul>
+    <p class="note" style="margin-top:18px">Locked — unlock from the admin page when it's ready.</p>
+  </div>
+</section>
+
+<!-- LOCKED: PHOTO WALL -->
+<section class="view" id="photo">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="lockwrap">
+    <div class="big">🔒</div>
+    <h2>Photo Wall</h2>
+    <p>Everyone's party photos pop up live on the big laptop screen as they're taken.</p>
+    <ul class="feat-list">
+      <li><b>Snap and it appears.</b> No sending, no uploading to the internet.</li>
+      <li><b>One live wall.</b> The laptop shows the whole room's night.</li>
+      <li><b>Private to the room</b> — photos never leave the Wi‑Fi.</li>
+    </ul>
+    <p class="note" style="margin-top:18px">Locked — unlock from the admin page when it's ready.</p>
+  </div>
+</section>
+
+<p class="proto">Design preview · RUBIX STUDIOS · the live syncing runs on the RUBIX RELAY engine</p>
+</div>
+
+<script>
+const FEATURES=[
+ {id:'sync', ic:'🎧', c:'coral', n:'Party Sync', d:'Same song in every headphone', lock:true},
+ {id:'light',ic:'✨', c:'pink',  n:'Light Show', d:'Phones flash to the beat'},
+ {id:'queue',ic:'🎵', c:'lime',  n:'Shared Queue', d:'Add songs, vote next'},
+ {id:'games',ic:'🎮', c:'gold',  n:'Group Games', d:'Phones are the buzzers'},
+ {id:'walkie',ic:'📻',c:'blue',  n:'Walkie‑Talkie', d:'Push to talk nearby'},
+ {id:'photo',ic:'📸', c:'violet',n:'Photo Wall', d:'Live pics on the big screen', lock:true},
+];
+const grid=document.getElementById('grid');
+FEATURES.forEach(f=>{
+ const b=document.createElement('button');
+ b.className='tile'+(f.lock?' lock':'');
+ b.onclick=()=>open_(f.id);
+ b.innerHTML=`<span class="glow g-${f.c}"></span>`+(f.lock?'<span class="lockchip">🔒 Locked</span>':'')+
+  `<span class="ic c-${f.c}">${f.ic}</span><div><h3>${f.n}</h3><p>${f.d}</p></div>`;
+ grid.appendChild(b);
+});
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
+function open_(id){show(id);}
+function home(){show('home');lightStop();}
+
+/* light show */
+const COLORS=['#FF4D9D','#4D6BFF','#3BE8B0','#FFC24B','#FF6B4A','#A66BFF','#FFFFFF'];
+let curColor=COLORS[0],lightMode='solid',beatTimer=null,torchTrack=null,fullOn=false;
+const sw=document.getElementById('sw');
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i===0?' on':'');b.style.background=c;b.setAttribute('aria-label',c);b.onclick=()=>pickColor(c,b);sw.appendChild(b);});
+function pickColor(c,el){curColor=c;document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('on'));el.classList.add('on');if(fullOn&&lightMode==='solid')paintSolid();}
+function paintSolid(){const p=document.getElementById('pulse');p.style.animation='none';p.style.background=curColor;p.style.opacity='.95';}
+function setMode(m){lightMode=m;document.getElementById('mSolid').classList.toggle('on',m==='solid');document.getElementById('mBeat').classList.toggle('on',m==='beat');if(fullOn)applyMode();}
+function applyMode(){const p=document.getElementById('pulse');clearInterval(beatTimer);beatTimer=null;
+  if(lightMode==='beat'){let i=0;beatTimer=setInterval(()=>{p.style.background=COLORS[i%COLORS.length];p.style.opacity='.95';i++;},420);}
+  else paintSolid();}
+function toggleLight(){fullOn?lightStop():lightStart();}
+function lightStart(){fullOn=true;const s=document.getElementById('stage');s.classList.add('full');s.onclick=lightStop;
+  document.getElementById('stageTxt').textContent='Tap to stop';document.getElementById('lightBtn').textContent='Stop';applyMode();}
+function lightStop(){fullOn=false;clearInterval(beatTimer);beatTimer=null;torchOff();
+  const s=document.getElementById('stage');if(s){s.classList.remove('full');s.onclick=null;}
+  const p=document.getElementById('pulse');if(p){p.style.animation='none';p.style.opacity='0';}
+  const t=document.getElementById('stageTxt');if(t)t.textContent='Pick a colour, then go full screen';
+  const b=document.getElementById('lightBtn');if(b)b.textContent='Go full‑screen light';}
+function torchOff(){const btn=document.getElementById('mTorch');if(torchTrack){try{torchTrack.applyConstraints({advanced:[{torch:false}]});}catch(e){}try{torchTrack.stop();}catch(e){}torchTrack=null;}if(btn){btn.classList.remove('on');btn.textContent='🔦 Torch (white)';}}
+async function toggleTorch(){
+  const btn=document.getElementById('mTorch');
+  if(torchTrack){torchOff();return;}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const tr=st.getVideoTracks()[0];const cap=tr.getCapabilities?tr.getCapabilities():{};
+    if(cap&&cap.torch){await tr.applyConstraints({advanced:[{torch:true}]});torchTrack=tr;btn.classList.add('on');btn.textContent='🔦 Torch ON';}
+    else{tr.stop();btn.textContent='No torch here';setTimeout(()=>btn.textContent='🔦 Torch (white)',1800);}
+  }catch(e){btn.textContent='Allow camera for torch';setTimeout(()=>btn.textContent='🔦 Torch (white)',1800);}
+}
+
+/* queue */
+let QUEUE=[{t:'Last Last',a:'Burna Boy',v:8},{t:'Kwaku the Traveller',a:'Black Sherif',v:6},{t:'Sability',a:'Ayra Starr',v:3}];
+function drawQ(){const l=document.getElementById('qlist');l.innerHTML='';QUEUE.sort((a,b)=>b.v-a.v).forEach((s,i)=>{
+ const d=document.createElement('div');d.className='q';
+ d.innerHTML=`<span class="num">${i+1}</span><div class="meta"><b></b><span></span></div>`;
+ d.querySelector('b').textContent=s.t;d.querySelector('span').textContent=s.a;
+ const v=document.createElement('button');v.className='vote';v.textContent='▲ '+s.v;v.onclick=()=>{s.v++;drawQ();};
+ d.appendChild(v);l.appendChild(d);});}
+function addSong(){const i=document.getElementById('qin');const val=i.value.trim();if(!val)return;QUEUE.push({t:val,a:'added by you',v:1});i.value='';drawQ();}
+drawQ();
+
+/* games */
+function buzz(b){b.textContent='⚡ BUZZED — you\'re first!';b.style.filter='brightness(1.2)';setTimeout(()=>{b.textContent='BUZZ!';b.style.filter='';},1400);}
+
+/* walkie */
+const ptt=document.getElementById('ptt');
+function talk(on){ptt.classList.toggle('on',on);ptt.innerHTML=on?'● LIVE<br>talking':'Hold<br>to talk';document.getElementById('pttTxt').textContent=on?'You\'re on air':'4 friends on this channel';}
+['mousedown','touchstart'].forEach(e=>ptt.addEventListener(e,ev=>{ev.preventDefault();talk(true);}));
+['mouseup','mouseleave','touchend','touchcancel'].forEach(e=>ptt.addEventListener(e,()=>talk(false)));
+</script>
+</body>
+</html>

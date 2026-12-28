@@ -41,6 +41,12 @@ function draw(d){
     return `<article class="tile" id="${a.id}"><img class="pic" src="${a.shot}" alt="" width="420" height="560" loading="lazy"><div class="in"><h4>${a.name}</h4><p>${a.line}${a.tag?` <b>${a.tag}.</b>`:''}</p>${a.uses?`<ul>${a.uses.map(u=>`<li>${u}</li>`).join('')}</ul>`:''}${o?buttons(a,o)+(o.small?`<p class="small">${o.small}</p>`:''):LOCK}</div></article>`}).join('')}</div>`}).join('');
 }
 const dev=()=>document.querySelector('input[name=d]:checked').value;
+function filter(){const q=($('q')?.value||'').trim().toLowerCase();
+  document.querySelectorAll('#apps > article').forEach(a=>{a.style.display=(!q||a.textContent.toLowerCase().includes(q))?'':'none';});
+  document.querySelectorAll('#more > .tiles').forEach(box=>{let any=false;box.querySelectorAll('article.tile').forEach(t=>{const m=!q||t.textContent.toLowerCase().includes(q);t.style.display=m?'':'none';if(m)any=true;});const h=box.previousElementSibling;if(h&&h.tagName==='H3')h.style.display=any?'':'none';});
+  const anyApp=[...document.querySelectorAll('#apps > article,#more article.tile')].some(a=>a.style.display!=='none');const nq=$('noq');if(nq)nq.hidden=!(q&&!anyApp);}
+const _draw=draw;draw=function(d){_draw(d);filter();};
+if($('q'))$('q').addEventListener('input',filter);
 document.querySelector(`input[value=${mine}]`).checked=true;draw(mine);
 document.querySelectorAll('input[name=d]').forEach(i=>i.onchange=()=>draw(i.value));
 // News: announcements, giveaways and discounts from the admin page. Text only, and old ones hide themselves.

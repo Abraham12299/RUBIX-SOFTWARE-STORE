@@ -50,3 +50,7 @@ footer{padding:44px 4px 0;display:grid;gap:8px;font-size:16px}#c{padding:12px;ma
  .shots img{width:46%;max-width:240px;border-radius:30px;border-width:6px;margin-bottom:-600px}.shots img+img{margin-top:70px}
 }
 @media(max-width:400px){#share{padding:0 14px;font-size:15px}label span{font-size:17px}}
+.search{display:block;width:100%;margin:0 0 22px;padding:15px 20px;font:inherit;font-size:17px;border:2px solid var(--ink);border-radius:30px;background:#fff;color:var(--ink);-webkit-appearance:none}
+.search::placeholder{color:#8389a8}
+.search:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.noq{margin:-6px 0 22px;color:#5a6080;font-size:16px}
