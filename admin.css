@@ -19,3 +19,4 @@ section{margin-bottom:40px;min-width:0}
 .appr[aria-checked=true] i{background:#159D5B}
 .appr[aria-checked=true] i::after{left:21px}
 .appr:disabled{opacity:.5}
+.hid{background:#FF6B4A;color:#fff;font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px;margin-left:8px;vertical-align:middle;white-space:nowrap}

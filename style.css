@@ -54,3 +54,8 @@ footer{padding:44px 4px 0;display:grid;gap:8px;font-size:16px}#c{padding:12px;ma
 .search::placeholder{color:#8389a8}
 .search:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .noq{margin:-6px 0 22px;color:#5a6080;font-size:16px}
+#premium{background:var(--ink);color:#fff;border-radius:24px;padding:22px 24px;margin:30px 0 0}
+#premium h2{margin:0 0 8px;color:#fff}
+#premium p{margin:0 0 6px}
+#premium .social a{color:#FFC7B8;font-weight:800;text-decoration:none;margin-right:4px}
+.social{margin-top:10px}
