@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIX MIC</title>
+<meta name="claude:search" content="RUBIX MIC turns a phone into a live microphone. Talk and your voice plays live through a Bluetooth speaker connected to the phone, or streams over Wi-Fi to a laptop that plays it through its speakers. Public address / megaphone web app by RUBIX STUDIOS.">
+<style>
+:root{--bg:#F2F4FA;--ink:#161A3A;--blue:#3D3BF3;--coral:#FF6B4A;--line:#D9DDEC;--mut:#4B5073;--grn:#159D5B}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,sans-serif;
+ min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:0 0 auto}
+.logo i{display:block;width:12px;height:12px;border-radius:50%;background:var(--coral)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:0}
+.tag{color:var(--mut);font-size:15px;margin:0 0 20px 44px}
+.hide{display:none!important}
+button{font-family:inherit}
+.pick{display:grid;gap:14px;margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;text-align:left;cursor:pointer;
+ display:flex;gap:14px;align-items:center;transition:transform .08s,border-color .15s}
+.card:active{transform:scale(.985)}
+.card:hover{border-color:var(--blue)}
+.ic{width:52px;height:52px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;font-size:26px}
+.ic.bt{background:#E8ECFF}.ic.wf{background:#FFE9E3}
+.card h3{margin:0 0 3px;font-size:19px;font-weight:800}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.back{background:none;border:0;color:var(--blue);font-weight:700;font-size:15px;padding:6px 0;cursor:pointer;margin-bottom:8px}
+.panel h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+.panel .lede{color:var(--mut);font-size:14px;margin:0 0 18px}
+.talk{width:200px;height:200px;border-radius:50%;border:0;margin:10px auto 6px;display:block;cursor:pointer;
+ background:var(--ink);color:#fff;font-size:22px;font-weight:800;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(22,26,58,.22);
+ transition:transform .08s}
+.talk:active{transform:scale(.97)}
+.talk.live{background:var(--coral);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,74,.45)}50%{box-shadow:0 0 0 18px rgba(255,107,74,0)}}
+.talk small{display:block;font-size:14px;font-weight:600;opacity:.85;margin-top:4px}
+.meter{height:12px;border-radius:8px;background:#E3E7F3;overflow:hidden;margin:16px 0 4px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--grn),#9BE27A 55%,var(--coral));transition:width .06s linear}
+.ctl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.ctl label{font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+input[type=range]{width:100%;accent-color:var(--blue);margin-top:8px}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin-top:12px}
+.sw input{width:20px;height:20px;accent-color:var(--blue)}
+.tip{background:var(--ink);color:#fff;border-radius:16px;padding:14px 16px;font-size:13.5px;margin-top:14px}
+.tip b{color:#FF9A82}
+.status{text-align:center;font-weight:700;font-size:15px;margin:10px 0;min-height:22px}
+.status.ok{color:var(--grn)}.status.err{color:var(--coral)}.status.wait{color:var(--mut)}
+.roles{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:6px 0 4px}
+.role{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;cursor:pointer;font-weight:800}
+.role .e{font-size:28px;display:block;margin-bottom:6px}
+.role.on{border-color:var(--blue);background:#F2F4FF}
+.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.step .n{display:inline-block;background:var(--blue);color:#fff;font-weight:800;font-size:13px;border-radius:20px;padding:2px 10px;margin-bottom:8px}
+textarea{width:100%;height:84px;border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:#FAFBFF;color:var(--ink)}
+.b{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;cursor:pointer;width:100%;margin-top:10px}
+.b.p{background:var(--blue);color:#fff}.b.d{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.b:disabled{opacity:.45;cursor:default}
+.mono-out{word-break:break-all;font:12px/1.3 ui-monospace,Menlo,monospace;background:#FAFBFF;border:1px dashed var(--line);border-radius:12px;padding:10px;max-height:110px;overflow:auto;color:var(--mut)}
+audio{width:100%;margin-top:10px}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><span class="logo"><i></i></span><h1>RUBIX MIC</h1></header>
+<p class="tag">Turn your phone into a live microphone.</p>
+
+<!-- HOME -->
+<section id="home" class="pick">
+  <button class="card" onclick="go('bt')">
+    <span class="ic bt">🔊</span>
+    <span><h3>Bluetooth speaker</h3><p>Your voice plays live through a speaker paired to this phone.</p></span>
+  </button>
+  <button class="card" onclick="go('wf')">
+    <span class="ic wf">📶</span>
+    <span><h3>Wi‑Fi to a laptop</h3><p>Stream your voice to a laptop on the same Wi‑Fi — less delay.</p></span>
+  </button>
+</section>
+
+<!-- BLUETOOTH / LOCAL PA -->
+<section id="bt" class="panel hide">
+  <button class="back" onclick="home()">‹ Back</button>
+  <h2>Bluetooth speaker</h2>
+  <p class="lede">Pair your Bluetooth speaker in the phone's settings first. Then tap below and talk — your voice comes out of the speaker.</p>
+  <button id="btBtn" class="talk" onclick="paToggle()">Tap to go live<small>mic is off</small></button>
+  <div class="meter"><i id="btMeter"></i></div>
+  <div id="btStatus" class="status"></div>
+  <div class="ctl">
+    <label>Volume <span id="volLbl">100%</span></label>
+    <input id="vol" type="range" min="0" max="300" value="100" oninput="setVol()">
+    <div class="sw"><input id="fb" type="checkbox" checked><label for="fb" style="font-weight:600;display:inline">Reduce echo &amp; feedback</label></div>
+  </div>
+  <div class="tip"><b>Keep the phone away from the speaker.</b> If they're too close you'll hear a loud squeal (feedback). Bluetooth also adds a small delay, so your voice comes out a beat late — fine for talking, slightly off for singing to your own lips.</div>
+</section>
+
+<!-- WIFI / WEBRTC -->
+<section id="wf" class="panel hide">
+  <button class="back" onclick="home()">‹ Back</button>
+  <h2>Wi‑Fi to a laptop</h2>
+  <p class="lede">Both devices must be on the <b>same Wi‑Fi</b> (or the laptop joined to the phone's hotspot). Open this page on both, then pick a role.</p>
+  <div class="roles">
+    <button class="role" id="rMic" onclick="role('mic')"><span class="e">🎤</span>This is the MIC<br><small style="font-weight:600;color:var(--mut)">(your phone)</small></button>
+    <button class="role" id="rSpk" onclick="role('spk')"><span class="e">💻</span>This is the SPEAKER<br><small style="font-weight:600;color:var(--mut)">(the laptop)</small></button>
+  </div>
+  <div id="wfStatus" class="status"></div>
+
+  <!-- MIC flow -->
+  <div id="micFlow" class="hide">
+    <div class="step"><span class="n">Step 1</span><div>On the <b>laptop</b>, open this page and tap “This is the SPEAKER”. It gives you a code. Paste that laptop code here:</div>
+      <textarea id="micIn" placeholder="Paste the laptop's code here"></textarea>
+      <button class="b p" onclick="micConnect()">Connect &amp; go live</button>
+    </div>
+    <div id="micOutWrap" class="step hide"><span class="n">Already have a code?</span><div>If the laptop asks for <b>your</b> code, copy this and paste it there:</div>
+      <div id="micOut" class="mono-out"></div>
+      <button class="b d" onclick="copy('micOut')">Copy my code</button>
+    </div>
+  </div>
+
+  <!-- SPEAKER flow -->
+  <div id="spkFlow" class="hide">
+    <div class="step"><span class="n">Step 1</span><div>On the <b>phone</b>, tap “This is the MIC”. It shows a code. Paste the <b>phone's</b> code here:</div>
+      <textarea id="spkIn" placeholder="Paste the phone's code here"></textarea>
+      <button class="b p" onclick="spkMake()">Make my speaker code</button>
+    </div>
+    <div id="spkOutWrap" class="step hide"><span class="n">Step 2</span><div>Copy this laptop code and paste it back on the <b>phone</b>:</div>
+      <div id="spkOut" class="mono-out"></div>
+      <button class="b d" onclick="copy('spkOut')">Copy laptop code</button>
+    </div>
+    <audio id="rx" autoplay playsinline></audio>
+  </div>
+  <div class="tip">Wi‑Fi gives the lowest delay. If the code won't connect, make sure both are on the same network (a phone <b>hotspot</b> is the surest), and on the laptop click <b>Allow</b> if the browser asks to use audio.</div>
+</section>
+
+<p class="foot">RUBIX STUDIOS · RUBIX MIC</p>
+</div>
+
+<script>
+/* ---------- view switching ---------- */
+function go(id){document.getElementById('home').classList.add('hide');document.getElementById(id).classList.remove('hide');window.scrollTo(0,0);}
+function home(){paStop();wfHangup();['bt','wf'].forEach(i=>document.getElementById(i).classList.add('hide'));document.getElementById('home').classList.remove('hide');}
+
+/* ---------- BLUETOOTH / local PA ---------- */
+let paCtx,paStream,paSrc,paGain,paAna,paOn=false,paRAF;
+async function paToggle(){paOn?paStop():paStart();}
+async function paStart(){
+  const st=document.getElementById('btStatus');
+  try{
+    paCtx=paCtx||new (window.AudioContext||window.webkitAudioContext)();
+    await paCtx.resume();
+    const ec=document.getElementById('fb').checked;
+    paStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:ec,noiseSuppression:ec,autoGainControl:false},video:false});
+    paSrc=paCtx.createMediaStreamSource(paStream);
+    paGain=paCtx.createGain();paGain.gain.value=volVal();
+    paAna=paCtx.createAnalyser();paAna.fftSize=512;
+    paSrc.connect(paGain);paGain.connect(paCtx.destination);paGain.connect(paAna);
+    paOn=true;
+    const b=document.getElementById('btBtn');b.classList.add('live');b.innerHTML='LIVE — tap to stop<small>speaking…</small>';
+    st.className='status ok';st.textContent='Live through your speaker';
+    paMeter();
+  }catch(e){st.className='status err';st.textContent=errMsg(e);}
+}
+function paStop(){
+  paOn=false;cancelAnimationFrame(paRAF);
+  try{paStream&&paStream.getTracks().forEach(t=>t.stop());}catch(e){}
+  try{paSrc&&paSrc.disconnect();paGain&&paGain.disconnect();}catch(e){}
+  const b=document.getElementById('btBtn');if(b){b.classList.remove('live');b.innerHTML='Tap to go live<small>mic is off</small>';}
+  const m=document.getElementById('btMeter');if(m)m.style.width='0%';
+  const st=document.getElementById('btStatus');if(st&&st.className.indexOf('err')<0){st.className='status';st.textContent='';}
+}
+function volVal(){return Math.pow(document.getElementById('vol').value/100,1);}
+function setVol(){const v=document.getElementById('vol').value;document.getElementById('volLbl').textContent=v+'%';if(paGain)paGain.gain.value=v/100;}
+function paMeter(){
+  const a=new Uint8Array(paAna.frequencyBinCount);
+  const loop=()=>{if(!paOn)return;paAna.getByteTimeDomainData(a);let pk=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-128);if(d>pk)pk=d;}
+    document.getElementById('btMeter').style.width=Math.min(100,(pk/128)*140)+'%';paRAF=requestAnimationFrame(loop);};loop();
+}
+
+/* ---------- WI-FI / WebRTC ---------- */
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+let pc,myRole;
+function role(r){
+  myRole=r;
+  document.getElementById('rMic').classList.toggle('on',r==='mic');
+  document.getElementById('rSpk').classList.toggle('on',r==='spk');
+  document.getElementById('micFlow').classList.toggle('hide',r!=='mic');
+  document.getElementById('spkFlow').classList.toggle('hide',r!=='spk');
+  wfStat('wait', r==='mic'?'You are the microphone.':'You are the speaker.');
+}
+function wfStat(k,t){const s=document.getElementById('wfStatus');s.className='status '+k;s.textContent=t;}
+function iceDone(p){return new Promise(res=>{if(p.iceGatheringState==='complete')return res();
+  const h=()=>{if(p.iceGatheringState==='complete'){p.removeEventListener('icegatheringstatechange',h);res();}};
+  p.addEventListener('icegatheringstatechange',h);setTimeout(res,2500);});}
+function enc(d){return btoa(JSON.stringify({t:d.type,s:d.sdp}));}
+function dec(c){const o=JSON.parse(atob(c.trim()));return {type:o.t,sdp:o.s};}
+function watch(){pc.oniceconnectionstatechange=()=>{const s=pc.iceConnectionState;
+  if(s==='connected'||s==='completed')wfStat('ok','Connected — '+(myRole==='mic'?'you are live':'playing through this laptop'));
+  else if(s==='failed')wfStat('err','Could not connect. Check both are on the same Wi‑Fi, then try again.');
+  else if(s==='disconnected')wfStat('wait','Reconnecting…');};}
+
+/* MIC side: create offer, add mic, then take the laptop's answer */
+let micStarted=false;
+async function micConnect(){
+  try{
+    const code=document.getElementById('micIn').value.trim();
+    if(!micStarted){
+      pc=new RTCPeerConnection(ICE);watch();
+      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+      s.getTracks().forEach(t=>pc.addTrack(t,s));
+      const off=await pc.createOffer();await pc.setLocalDescription(off);await iceDone(pc);
+      document.getElementById('micOut').textContent=enc(pc.localDescription);
+      document.getElementById('micOutWrap').classList.remove('hide');
+      micStarted=true;
+    }
+    if(!code){wfStat('wait','Your code is ready below. Paste it on the laptop, then paste the laptop\'s reply here and tap Connect again.');return;}
+    await pc.setRemoteDescription(dec(code));
+    wfStat('wait','Connecting…');
+  }catch(e){wfStat('err',errMsg(e));}
+}
+
+/* SPEAKER side: take phone's offer, answer, play incoming audio */
+async function spkMake(){
+  try{
+    const code=document.getElementById('spkIn').value.trim();
+    if(!code){wfStat('err','Paste the phone\'s code first.');return;}
+    pc=new RTCPeerConnection(ICE);watch();
+    pc.ontrack=e=>{const a=document.getElementById('rx');a.srcObject=e.streams[0];a.play().catch(()=>{});};
+    await pc.setRemoteDescription(dec(code));
+    const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await iceDone(pc);
+    document.getElementById('spkOut').textContent=enc(pc.localDescription);
+    document.getElementById('spkOutWrap').classList.remove('hide');
+    wfStat('wait','Code ready. Copy it to the phone.');
+  }catch(e){wfStat('err',errMsg(e));}
+}
+function wfHangup(){try{pc&&pc.close();}catch(e){}pc=null;micStarted=false;}
+
+/* ---------- helpers ---------- */
+function copy(id){const t=document.getElementById(id).textContent;navigator.clipboard.writeText(t).then(()=>{},()=>{
+  const r=document.createRange();r.selectNode(document.getElementById(id));getSelection().removeAllRanges();getSelection().addRange(r);});}
+function errMsg(e){const n=(e&&e.name)||'';
+  if(n==='NotAllowedError')return 'Microphone blocked. Allow mic access and try again.';
+  if(n==='NotFoundError')return 'No microphone found on this device.';
+  return (e&&e.message)?e.message:'Something went wrong — try again.';}
+</script>
+</body>
+</html>
