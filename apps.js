@@ -12,12 +12,12 @@ const APPS=[
   iphone:{open:'link/',small:'Opens in Safari. Nothing to download.',how:'Save it to your Home Screen',steps:['Tap Open RUBIX LINK, in Safari.','Tap the Share button. It may be under the three dots.','Tap Add to Home Screen, then Add.','Open it from the Home Screen once while you have internet. After that it opens without internet.']},
   android:{file:'files/RUBIX-LINK.apk',small:'Version 1.0, 160 KB. Android 7 or newer.',how:'How to install',steps:PHONE},
   windows:{file:'files/RUBIX-LINK-Setup.exe',small:'Version 1.0, 300 KB. Windows 10 or 11. Needs a webcam.',how:'How to install',steps:LAPTOP}}},
-{id:'relay',name:'RUBIX RELAY',icon:'img/relay.svg',color:'coral',shots:['img/relay-1.webp','img/relay-2.webp'],
+{id:'relay',name:'RUBIX RELAY',icon:'img/relay.svg',color:'coral',tag:'Beta',shots:['img/relay-1.webp','img/relay-2.webp'],
  line:'Reach people nearby by Bluetooth or Wi-Fi. If someone is too far, the phones in between pass your message on.',
  note:'Works between Android phones and Windows laptops.',
  on:{
   android:{file:'files/RUBIX-RELAY.apk',small:'Version 1.1, 128 KB. Android 6 or newer.',how:'How to install',steps:['Tap Download, then open the file.','If Android asks, allow your browser to install apps.','Tap Install, then Open.','Say yes to Nearby devices, so Bluetooth can find people.']},
-  windows:{file:'files/RUBIX-RELAY-Setup.exe',small:'Version 1.1, 28 MB. Windows 10 or 11.',how:'How to install',steps:['Click Download, then open the file.','Windows warns you that it does not know this app, because the app is new and not registered with Microsoft. If you downloaded it from this page, click More info, then Run anyway.','Follow the installer, then open RUBIX RELAY.']},
+  windows:{file:'files/RUBIX-RELAY-Setup.exe',small:'Version 1.1, 28 MB. Windows 10 or 11.',how:'How to install',steps:['Click Download, then open the file.','Windows warns you that it does not know this app, because the app is new and not registered with Microsoft. If you downloaded it from this page, click More info, then Run anyway.','Follow the installer, then open RUBIX RELAY.','If it ever won\'t open: uninstall RUBIX RELAY, download it again from this page, and open it — that clears it most of the time.','Still stuck? Email abrahamsosu16@gmail.com and attach the file startup-error.txt from your RUBIX RELAY folder (press Windows key + R, type %APPDATA%\\RUBIX RELAY, press Enter).']},
   iphone:{none:'RUBIX RELAY is not on iPhone yet. Use RUBIX LINK for now.'}}},
 
 {id:'move',group:'Games and sport',name:'RUBIX MOVE',shot:'img/move.webp',
