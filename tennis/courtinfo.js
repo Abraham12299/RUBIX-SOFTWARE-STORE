@@ -41,14 +41,14 @@ function courtInfo(c) {
     if (!week && d.openHour != null) {
       week = {};
       WEEK_DAYS.forEach(([k]) => { week[k] = { o: pad2(d.openHour) + ':00', c: pad2(d.closeHour) + ':00' }; });
-      source = 'DUKETENNIS';
+      source = 'club';
     }
     if (!prices.length) {
       const rates = Array.from(new Set((d.courts || []).map(x => Number(x.rate) || 0).filter(Boolean))).sort((a, b) => a - b);
       if (rates.length) {
         prices = [{ label: rates.length > 1 ? 'Court hire (from)' : 'Court hire', amount: rates[0], unit: 'hour' }];
         if (Number(d.peakSurcharge)) prices.push({ label: 'Peak hours (from ' + fmtTime(pad2(d.peakFrom) + ':00') + ')', amount: Number(d.peakSurcharge), unit: 'hour', extra: true });
-        source = 'DUKETENNIS';
+        source = 'club';
       }
     }
   }
@@ -145,7 +145,7 @@ function courtManagerHTML(c, admin) {
   const photosCard = '<section class="cm-card"><div class="cm-card__h"><h3>Photos</h3><span class="muted small">Up to ' + COURT_PHOTOS_MAX + ' · the first is the cover</span></div><div class="photos photos--lg" id="cm-photos"><div class="loading"><span class="spin"></span></div></div></section>';
   const hoursCard = '<section class="cm-card"><div class="cm-card__h"><h3>Opening hours</h3><div class="btn-row btn-row--tight"><button type="button" class="btn btn--ghost btn--sm" id="cm-copy-wk">Mon to all weekdays</button><button type="button" class="btn btn--ghost btn--sm" id="cm-copy-all">Mon to every day</button></div></div>' +
     '<div class="cm-days" id="cm-days">' + WEEK_DAYS.map(dayRow).join('') + '</div>' +
-    (info.source && !(c.week && WEEK_DAYS.some(([k]) => c.week[k])) ? '<p class="muted small mt-s">Filled in from the DUKETENNIS booking app. Save to keep them on RUBIX.</p>' : '') + '</section>';
+    (info.source && !(c.week && WEEK_DAYS.some(([k]) => c.week[k])) ? '<p class="muted small mt-s">Filled in from the club’s official listing. Save to keep them on RUBIX.</p>' : '') + '</section>';
   const pricesCard = '<section class="cm-card"><div class="cm-card__h"><h3>Prices</h3><span class="muted small">' + CURRENCY + '</span></div>' +
     '<div id="cm-prices"></div>' +
     '<div class="chips-wrap mt-s" id="cm-presets">' + PRICE_PRESETS.map(p => '<button type="button" class="fchip" data-preset="' + esc(p) + '">' + ico('plus', 'ico--xs') + ' ' + esc(p) + '</button>').join('') + '</div>' +
@@ -154,7 +154,7 @@ function courtManagerHTML(c, admin) {
   const specsCard = '<section class="cm-card"><div class="cm-card__h"><h3>Court details</h3></div>' +
     (admin ? '<label class="label">Court name</label><input class="input" id="cm-name" value="' + esc(c.name || '') + '"' + (c.duke ? ' disabled' : '') + '>' +
       '<label class="label">Address / landmark</label><input class="input" id="cm-addr" value="' + esc(c.address || '') + '"' + (c.duke ? ' disabled' : '') + '>' +
-      (c.duke ? '<p class="muted small mt-s">Name, address and map pin come from the DUKETENNIS app (Admin → Map).</p>' : '') : '') +
+      (c.duke ? '<p class="muted small mt-s">Name, address and map pin come from the club’s official listing.</p>' : '') : '') +
     '<div class="form-row"><div><label class="label">Surface</label><select class="input" id="cm-surface">' + (typeof sportSurfaces === 'function' ? sportSurfaces().concat(c.surface && !sportSurfaces().includes(c.surface) ? [c.surface] : []) : SURFACES).map(s => '<option' + (s === (c.surface || 'Hard') ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' +
     '<div><label class="label">Number of courts</label><input class="input" id="cm-count" type="number" min="1" max="40" value="' + (c.courtCount || '') + '" placeholder="e.g. 4"></div></div>' +
     '<label class="row-flex mt-s small cm-check"><input type="checkbox" id="cm-lights"' + (c.lights ? ' checked' : '') + '> Floodlights for night play</label>' +

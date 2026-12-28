@@ -37,8 +37,7 @@ function privacyHTML() {
       '<li>Vendors are approved by RUBIX admins, but sales happen directly between buyer and seller. RUBIX does not take payments or hold money and is not part of the sale.</li>' +
       '<li>Sellers must only list genuine items they have the right to sell, and describe condition honestly (New or Thrift).</li>' +
       '<li>See the item before you pay. Never send money to someone you have not met.</li></ul>') +
-    sec('Your rights and contact', '<p class="small">You can see and change your profile at any time, and delete your account in the app. RUBIX aims to handle personal data in line with Ghana’s Data Protection Act, 2012 (Act 843). For questions, corrections or data requests, contact ' + contact + '.</p>' +
-      '<p class="small muted mt-s">RUBIX TENNIS shares its sign-in with DUKETENNIS (same Firebase project). RUBIX’s own data is kept separately from DUKETENNIS bookings and attendance.</p>');
+    sec('Your rights and contact', '<p class="small">You can see and change your profile at any time, and delete your account in the app. RUBIX aims to handle personal data in line with Ghana’s Data Protection Act, 2012 (Act 843). For questions, corrections or data requests, contact ' + contact + '.</p>');
 }
 function mountPrivacy(el) {
   el.innerHTML = '<div class="page page--narrow">' + pageHead('Privacy & Terms', { back: true }) + privacyHTML() + '</div>';

@@ -37,6 +37,10 @@ body{background:radial-gradient(130% 80% at 50% -10%,#1B1840 0%,var(--bg) 55%);c
 h1{font-size:clamp(32px,9vw,46px);line-height:.95;letter-spacing:-.04em;margin:0 0 8px;font-weight:800}
 h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin:0;font-size:15.5px;max-width:34ch}
+.join{border:1px solid var(--line);background:linear-gradient(180deg,rgba(77,107,255,.12),rgba(166,107,255,.06));border-radius:16px;padding:13px 15px;margin:0 0 16px;display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.45}
+.join .j-ic{font-size:18px;line-height:1.3}
+.join b{font-weight:800}
+.join .jmut{color:var(--mut)}
 
 /* grid */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -136,6 +140,7 @@ h1 span{background:linear-gradient(90deg,var(--coral),var(--pink),var(--violet))
     <h1>One room.<br><span>Everyone's in.</span></h1>
     <p>Your phones join one party over Wi‑Fi, hotspot or Bluetooth — no data needed.</p>
   </div>
+  <div class="join" id="join"></div>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -262,6 +267,17 @@ FEATURES.forEach(f=>{
   `<span class="ic c-${f.c}">${f.ic}</span><div><h3>${f.n}</h3><p>${f.d}</p></div>`;
  grid.appendChild(b);
 });
+
+/* how to join — shown by device */
+(function(){
+ var el=document.getElementById('join'); if(!el) return;
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios){
+  el.innerHTML='<span class="j-ic">\uD83D\uDCF1</span><div><b>iPhone &amp; iPad:</b> no App Store needed \u2014 just keep this page open. Everyone must be on the <b>same Wi\u2011Fi</b>, or one person turns on their <b>personal hotspot</b> and the others join it. That\'s how your phone joins the party.</div>';
+ }else{
+  el.innerHTML='<span class="j-ic">\u2728</span><div><b>You\'re all set.</b> VIBE runs right on your phone and joins the party on its own \u2014 over Wi\u2011Fi, a hotspot or Bluetooth. <span class="jmut">No internet needed.</span></div>';
+ }
+})();
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0);}
 function open_(id){show(id);}
 function home(){show('home');lightStop();}

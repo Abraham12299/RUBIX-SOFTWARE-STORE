@@ -738,7 +738,7 @@ function gateHTML(mode) {
             : '<button class="link" data-act="gate-mode" data-v="signup">New here? Create account</button><button class="link" data-act="reset-pass">Forgot password?</button>') +
         '</div>' +
       '</div>' +
-      '<div class="gate__foot">SAME LOGIN AS DUKETENNIS · NO ADS · EVER</div>' +
+      '<div class="gate__foot">ONE LOGIN · NO ADS · EVER</div>' +
       '<p class="gate__legal">By continuing you agree to the <button class="link" data-act="privacy-open">Privacy &amp; Terms</button>.</p>' +
     '</div>' +
   '</div>';

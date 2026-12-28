@@ -733,7 +733,7 @@ function mountEdit(el) {
     }
     if (e.target.closest('#e-del')) {
       if (communitiesOf(S.me.uid).some(c => c.headId === S.me.uid)) return toast('You head a community. Ask a RUBIX admin to hand it to someone else first.', 'error');
-      if (!(await confirmSheet('Delete your RUBIX account?', 'Your profile, availability and posts are removed. Match results stay so opponents\' records stay correct. Your login still works for DUKETENNIS.', 'Delete', true))) return;
+      if (!(await confirmSheet('Delete your RUBIX account?', 'Your profile, availability and posts are removed. Match results stay so opponents\' records stay correct.', 'Delete', true))) return;
       try {
         const posts = await col('posts').where('authorId', '==', S.me.uid).get();
         await Promise.all(posts.docs.map(x => x.ref.delete()));
