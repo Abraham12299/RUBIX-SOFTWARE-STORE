@@ -25,6 +25,7 @@ const LOCK='<span class="soon"><svg aria-hidden="true" width="18" height="18" vi
 // What the admin set: locks and news. The last known copy is used until the newest arrives.
 let shop={};try{shop=JSON.parse(keep(localStorage,'rs-shop'))||{}}catch{}
 const macURL=a=>{const o=a.on&&(a.on.iphone||a.on.windows||a.on.android);return (o&&o.open)||((shop.locks||{})[a.id]||{}).url||null};
+const approved=a=>!a.approve||((shop.approved||[]).includes(a.id));
 const state=(a,d)=>{const l=(shop.locks||{})[a.id],locked=l?l.locked:!!a.locked;if(locked)return null;
   if(d==='mac'){const u=macURL(a);return u?{open:u,web:true}:{none:a.id==='relay'?'RUBIX RELAY runs on Android and Windows, not Mac yet. Use RUBIX LINK.':'Not on Mac yet. Use it in the browser on another device.'}}
   return a.on?a.on[d]:l&&/^https:\/\//.test(l.url||'')?{open:l.url}:null};
@@ -33,11 +34,11 @@ const buttons=(a,o)=>{const k=o.file&&!o.web?'file':'open',two=o.file&&o.open;co
 function draw(d){
   const mn=$('macnote');if(mn){mn.hidden=d!=='mac';if(d==='mac')mn.innerHTML='<b>Mac can\'t install these apps.</b> They run in your browser instead. In Chrome or Edge you can keep one in your Dock: open it, then the ⋮ menu \u2192 Install \u2014 or just use it in the browser each time.'}
   const open=new Set([...document.querySelectorAll('details[open]')].map(x=>x.dataset.id));
-  $('apps').innerHTML=APPS.filter(a=>a.shots).sort((a,b)=>!!(state(a,d)||{}).none-!!(state(b,d)||{}).none).map(a=>{const o=state(a,d);
+  $('apps').innerHTML=APPS.filter(a=>a.shots&&approved(a)).sort((a,b)=>!!(state(a,d)||{}).none-!!(state(b,d)||{}).none).map(a=>{const o=state(a,d);
     const get=!o?LOCK:o.none?`<p class="none">${o.none}</p>`:`${buttons(a,o)}${o.small?`<p class="small">${o.small}</p>`:''}${o.steps?`<details data-id="${a.id}"${open.has(a.id)?' open':''}><summary>${o.how}</summary><ol>${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details>`:''}`;
     return `<article class="${a.color}" id="${a.id}"><div class="words"><div class="name"><img src="${a.icon}" alt="" width="60" height="60"><h2>${a.name}</h2></div><p class="line">${a.line}</p>${!o||o.none?'':`<p class="note">${a.note}</p>`}${get}</div>
 <div class="shots">${a.shots.map((s,i)=>`<img src="${s}" alt="${a.name} screen ${i+1}" width="540" height="1169">`).join('')}</div></article>`}).join('');
-  $('more').innerHTML=[...new Set(APPS.map(a=>a.group).filter(Boolean))].map(g=>{const l=APPS.filter(a=>a.group===g);return `<h3>${g}</h3><div class="tiles ${{4:'four',5:'five'}[l.length]||''}">${l.map(a=>{const o=state(a,d);
+  $('more').innerHTML=[...new Set(APPS.map(a=>a.group).filter(Boolean))].map(g=>{const l=APPS.filter(a=>a.group===g&&approved(a));if(!l.length)return '';return `<h3>${g}</h3><div class="tiles ${{4:'four',5:'five'}[l.length]||''}">${l.map(a=>{const o=state(a,d);
     return `<article class="tile" id="${a.id}"><img class="pic" src="${a.shot}" alt="" width="420" height="560" loading="lazy"><div class="in"><h4>${a.name}</h4><p>${a.line}${a.tag?` <b>${a.tag}.</b>`:''}</p>${a.uses?`<ul>${a.uses.map(u=>`<li>${u}</li>`).join('')}</ul>`:''}${o?buttons(a,o)+(o.small?`<p class="small">${o.small}</p>`:''):LOCK}</div></article>`}).join('')}</div>`}).join('');
 }
 const dev=()=>document.querySelector('input[name=d]:checked').value;
