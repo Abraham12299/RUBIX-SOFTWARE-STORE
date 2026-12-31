@@ -608,7 +608,7 @@ function buzz(){
   if(!roundOpen)return;
   if(ROLE==='host'){hostBuzz(myName);}
   else if(ROLE==='guest'){sendUp({t:'buzz',name:myName});roundOpen=false;$('buzzBtn').disabled=true;}
-  else {showWinner(myName);} // solo
+  else {showWinner(myName||'You');} // solo
 }
 function hostBuzz(name){
   if(!roundOpen)return;roundOpen=false;
