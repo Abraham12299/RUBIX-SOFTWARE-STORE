@@ -1,3 +1,389 @@
-"use strict";const $=e=>document.getElementById(e),CHUNK=65536,isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;let pc,ctrl,filech,role,nonce,myCode="",camStream,scanning=0,linked=!1,peerName="Friend",lastSeen=0,wake,hadChat=!1;const store={get(e){try{return localStorage.getItem(e)}catch{return null}},set(e,t){try{localStorage.setItem(e,t)}catch{}}};function show(e){for(const t of["home","pair","joined","chat"])$(t).hidden=t!==e}let toastT;function toast(e){$("toast").textContent=e,$("toast").classList.add("on"),clearTimeout(toastT),toastT=setTimeout(()=>$("toast").classList.remove("on"),3500)}const icon=e=>{const t=document.createElementNS("http://www.w3.org/2000/svg","svg"),n=document.createElementNS(t.namespaceURI,"use");return t.setAttribute("viewBox","0 0 24 24"),n.setAttribute("href","#i-"+e),t.setAttribute("viewBox","0 0 24 24"),t.append(n),t},setIcon=(e,t)=>e.querySelector("use").setAttribute("href","#i-"+t),el=(e,t,n)=>{const a=document.createElement(e);return t&&(a.className=t),n!=null&&(a.textContent=n),a},size=e=>e<1024?e+" B":e<1048576?(e/1024).toFixed(0)+" KB":e<1073741824?(e/1048576).toFixed(1)+" MB":(e/1073741824).toFixed(2)+" GB",clock=e=>Math.floor(e/60)+":"+String(Math.floor(e%60)).padStart(2,"0"),now=()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),e=>e.toString(16).padStart(2,"0")).join(""),myName=()=>$("myname").value.trim().slice(0,24)||"Friend",mediaErr=(e,t)=>e.name==="NotAllowedError"?`Allow the ${t} for this site in your browser settings, then try again.`:e.name==="NotFoundError"?`No ${t} found on this device.`:`The ${t} could not start. Close other apps using it and try again.`,hex2b64=e=>btoa(String.fromCharCode(...e.split(":").map(t=>parseInt(t,16)))).replace(/=+$/,"").replace(/\+/g,"-").replace(/\//g,"_"),b642hex=e=>Array.from(atob(e.replace(/-/g,"+").replace(/_/g,"/")),t=>t.charCodeAt(0).toString(16).padStart(2,"0").toUpperCase()).join(":");function pack(e,t){const n=o=>(t.match(o)||[])[1]||"",a=[...t.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gmi)].map(o=>[o[1],o[2]]).filter(([o])=>o!=="127.0.0.1"&&o!=="::1"&&!/^fe80/i.test(o)),i=o=>/^\d+\./.test(o)?0:/\.local$/.test(o)?1:2;return a.sort((o,r)=>i(o[0])-i(r[0])),a.length?[e,nonce,n(/a=ice-ufrag:(\S+)/),n(/a=ice-pwd:(\S+)/),hex2b64(n(/a=fingerprint:sha-256 (\S+)/i)),...a.slice(0,4).map(o=>o.join("!"))].join("*"):null}function unpack(e){let t=String(e).trim();const n=t.indexOf("#j=");n>=0&&(t=t.slice(n+3));try{t=decodeURIComponent(t)}catch{}const a=t.split("*");if(a.length<6||!/^[OA]$/.test(a[0])||!/^[\w]{4,16}$/.test(a[1])||!/^[\w+\/-]{4,256}$/.test(a[2])||!/^[\w+\/-]{22,256}$/.test(a[3])||!/^[\w-]{43}$/.test(a[4]))return null;const i=a.slice(5).map(r=>r.split("!")).filter(r=>/^[0-9a-z.:-]+$/i.test(r[0])&&/^\d{1,5}$/.test(r[1]||""));if(!i.length)return null;const o=["v=0","o=- 1 2 IN IP4 127.0.0.1","s=-","t=0 0","a=group:BUNDLE 0","m=application 9 UDP/DTLS/SCTP webrtc-datachannel","c=IN IP4 0.0.0.0","a=ice-ufrag:"+a[2],"a=ice-pwd:"+a[3],"a=fingerprint:sha-256 "+b642hex(a[4]),"a=setup:"+(a[0]==="O"?"actpass":"active"),"a=mid:0","a=sctp-port:5000","a=max-message-size:262144",...i.map((r,s)=>`a=candidate:${s+1} 1 udp ${2122260223-s*256} ${r[0]} ${r[1]} typ host`)].join(`\r
-`)+`\r
-`;return{kind:a[0],nonce:a[1],sdp:o}}function gathered(e){return new Promise(t=>{if(e.iceGatheringState==="complete")return t();const n=setTimeout(t,3e3);e.addEventListener("icegatheringstatechange",()=>{e.iceGatheringState==="complete"&&(clearTimeout(n),t())})})}async function openCam(){if(!(camStream&&camStream.getVideoTracks()[0]?.readyState==="live")){if(!navigator.mediaDevices)throw new Error("insecure");camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}}),$("camv").srcObject=camStream,$("camv").play().catch(()=>{})}}function closeCam(){scanning++,camStream?.getTracks().forEach(e=>e.stop()),camStream=null,$("camv").srcObject=null}async function scan(e){const t=++scanning,n=$("camv"),a=document.createElement("canvas"),i=a.getContext("2d",{willReadFrequently:!0});let o=null;try{"BarcodeDetector"in window&&(await BarcodeDetector.getSupportedFormats()).includes("qr_code")&&(o=new BarcodeDetector({formats:["qr_code"]}))}catch{}for(;t===scanning;){if(await new Promise(s=>setTimeout(s,140)),t!==scanning||!n.videoWidth)continue;let r="";if(o)try{r=(await o.detect(n))[0]?.rawValue||""}catch{o=null}if(!r){const s=Math.min(1,720/Math.max(n.videoWidth,n.videoHeight));a.width=n.videoWidth*s,a.height=n.videoHeight*s,i.drawImage(n,0,0,a.width,a.height),r=QR.read(i.getImageData(0,0,a.width,a.height).data,a.width,a.height)?.data||""}if(r&&t===scanning&&await e(r))return}}function drawQR(e){const t=QR.make(0,"L");t.addData(e),t.make();const n=t.getModuleCount();let a="";for(let i=0;i<n;i++)for(let o=0;o<n;o++)t.isDark(i,o)&&(a+=`M${o} ${i}h1v1h-1z`);$("qr").innerHTML=`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" role="img" aria-label="Link code"><path d="${a}"/></svg>`}function stage(e){$("pair").className="screen"+(e==="cam"?" scan":e?"":" wait"),$("qr").hidden=e!=="qr",$("cam").hidden=e!=="cam"}function step(e,t,n){$("pTitle").textContent=e,$("pText").textContent=t,$("pErr").textContent="",$("pNext").hidden=!n,$("pNext").textContent=n||"",show("pair")}function reset(){linked=!1,endCall(!1),closeCam(),outQueue.length=0,sending=null,rx&&(rx.ui.fail("Not finished"),rx=null);for(const t of pending.values())t.fail("Not sent");pending.clear();const e=pc;pc=ctrl=filech=null,e&&(e.onconnectionstatechange=e.ondatachannel=null,e.close()),$("manual").open=!1,$("pasteCode").value=""}function newPC(){const e=pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}],bundlePolicy:"max-bundle"});e.onconnectionstatechange=()=>{if(e!==pc)return;const a=e.connectionState;a==="failed"?linked?drop():pairFail("The phones could not reach each other. Check that both are on the same Wi-Fi or hotspot, then start again."):a==="disconnected"&&linked?$("state").textContent="Weak signal, move closer":a==="connected"&&linked&&($("state").textContent="Linked")},ctrl=e.createDataChannel("ctrl",{negotiated:!0,id:1}),filech=e.createDataChannel("file",{negotiated:!0,id:2}),filech.binaryType="arraybuffer",filech.bufferedAmountLowThreshold=1024*1024;let t=0;const n=()=>{++t===2&&e===pc&&onLinked()};return ctrl.onopen=filech.onopen=n,ctrl.onmessage=a=>onCtrl(a.data),filech.onmessage=a=>onFile(a.data),e}function pairFail(e){step("Not linked",e,"Start again"),stage(""),$("pNext").onclick=()=>{reset(),show("home")},$("pErr").textContent=""}async function needCam(){try{return await openCam(),!0}catch(e){return $("pErr").textContent=e.message==="insecure"?"Open this app from its https:// address.":mediaErr(e,"camera")+" You can also use a text code below.",!1}}async function start(){reset(),role="host",store.set("rl-name",myName()),step("Show your code","Getting your code ready…"),stage("");const e=await needCam(),t=$("pErr").textContent;nonce=uid().slice(0,6);const n=newPC();if(await n.setLocalDescription(await n.createOffer()),await gathered(n),n===pc){if(closeCam(),myCode=pack("O",n.localDescription.sdp),!myCode)return pairFail("This phone is not on a network. Join a Wi-Fi or turn on a hotspot, then start again.");drawQR(location.origin+location.pathname+"#j="+encodeURIComponent(myCode)),step("Show your code","Your friend scans this with their camera. Then their phone shows a code too.","Now scan theirs"),stage("qr"),e||($("pErr").textContent=t),$("pNext").onclick=scanReply}}function showMine(){closeCam(),step("Show your code","Your friend scans this with their camera. Then their phone shows a code too.","Now scan theirs"),stage("qr"),$("pNext").onclick=scanReply}async function scanReply(){step("Scan their code","Point your camera at the code on your friend's phone.","Show my code again"),stage("cam"),$("pNext").onclick=showMine,await needCam()&&scan(useAnswer)}async function useAnswer(e){const t=unpack(e);if(!t||t.kind!=="A")return $("pErr").textContent=t?"That's a starting code. Scan the reply code on your friend's phone.":"That code isn't from RUBIX LINK.",!1;if(t.nonce!==nonce)return $("pErr").textContent="That reply is for an older code. Ask your friend to scan your code again.",!1;try{await pc.setRemoteDescription({type:"answer",sdp:t.sdp})}catch{return $("pErr").textContent="That code did not work. Start again on both phones.",!1}return closeCam(),step("Linking…","Keep both phones on this screen."),stage(""),watchdog(),!0}async function join(e){reset(),role="guest",store.set("rl-name",myName()),step(e?"Join your friend":"Scan their code",e?"Getting your reply code ready…":"Point your camera at the code on your friend's phone."),stage(e?"":"cam");const t=await needCam();if(e)return useOffer(e);t&&scan(useOffer)}async function useOffer(e){const t=unpack(e);if(!t||t.kind!=="O")return $("pErr").textContent=t?"That's a reply code. Your friend needs to tap Start.":"That code isn't from RUBIX LINK.",!1;scanning++,nonce=t.nonce;const n=newPC();try{await n.setRemoteDescription({type:"offer",sdp:t.sdp}),await n.setLocalDescription(await n.createAnswer())}catch{return pairFail("That code did not work. Ask your friend for a new one."),!0}return await gathered(n),n!==pc?!0:(closeCam(),myCode=pack("A",n.localDescription.sdp),myCode?(drawQR(myCode),step("Show this to your friend",'They tap "Now scan theirs" and scan this code. You are linked as soon as they do.'),stage("qr"),!0):(pairFail("This phone is not on a network. Join the same Wi-Fi or hotspot as your friend, then try again."),!0))}let jT;function openChat(){clearTimeout(jT),$("joined").hidden||(show("chat"),log.scrollTop=log.scrollHeight)}let dogT;function watchdog(){clearTimeout(dogT);const e=pc;dogT=setTimeout(()=>{e===pc&&!linked&&pairFail("The phones could not reach each other. Check that both are on the same Wi-Fi or hotspot, then start again.")},2e4)}async function onLinked(){clearTimeout(dogT),linked=!0,lastSeen=Date.now(),closeCam(),tx({t:"hi",name:myName()}),$("lost").hidden=!0,$("state").textContent="Linked",$("joint").className="",$("jMe").textContent=$("sMe").textContent=myName(),live(!0),show("joined"),clearTimeout(jT),jT=setTimeout(openChat,2600),hadChat?note("Linked again"):(note("Keep this page open on both phones. Closing it clears the chat, so save what you need."),hadChat=!0);try{wake=await navigator.wakeLock?.request("screen")}catch{}role==="host"&&(pc.addTransceiver("audio",{direction:"sendrecv"}),pc.addTransceiver("video",{direction:"sendrecv"}),await pc.setLocalDescription(await pc.createOffer()),tx({t:"sdp",d:pc.localDescription.toJSON()}))}function live(e){for(const t of["callA","callV","attach","send","text"])$(t).disabled=!e}function drop(){if(linked){openChat(),$("joint").className="open",linked=!1,endCall(!1),live(!1),$("state").textContent="Not linked",$("lost").hidden=!1,$("sheet").hidden=!0,stopRec(!1),rx&&(rx.ui.fail("Not finished"),rx=null);for(const e of pending.values())e.fail("Not sent");pending.clear(),outQueue.length=0,sending=null}}setInterval(()=>{linked&&(tx({t:"ping"}),Date.now()-lastSeen>2e4&&drop())},3e3),addEventListener("pagehide",()=>tx({t:"bye"})),document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&linked){lastSeen=Date.now();try{wake=await navigator.wakeLock?.request("screen")}catch{}}});function tx(e){if(ctrl?.readyState==="open")try{return ctrl.send(JSON.stringify(e)),!0}catch{}return!1}async function onCtrl(e){lastSeen=Date.now();let t;try{t=JSON.parse(e)}catch{return}switch(t.t){case"hi":peerName=String(t.name||"Friend").slice(0,24),$("peer").textContent=$("jThem").textContent=$("sThem").textContent=peerName;break;case"bye":drop();break;case"txt":addText(String(t.x).slice(0,2e4),!1),tx({t:"ok",id:t.id});break;case"ok":pending.get(t.id)?.done(),pending.delete(t.id);break;case"stop":cancelOut(t.id,!1);break;case"sdp":{const n=pc;await n.setRemoteDescription(t.d),t.d.type==="offer"&&(n.getTransceivers().forEach(a=>a.direction="sendrecv"),await n.setLocalDescription(await n.createAnswer()),tx({t:"sdp",d:n.localDescription.toJSON()}));break}case"ring":case"yes":case"no":case"end":case"cam":onCall(t);break}}const pending=new Map,log=$("log");function put(e){const t=log.scrollHeight-log.scrollTop-log.clientHeight<160;log.append(e),(t||e.classList.contains("me"))&&(log.scrollTop=log.scrollHeight)}function note(e){put(el("div","note",e))}function addText(e,t){const n=el("div","m"+(t?" me":""),e),a=el("small","",now());return n.append(a),put(n),{done(){a.textContent=now()+", delivered"},fail(i){a.textContent=i}}}function sendText(){const e=$("text").value.trim();if(!e||!linked)return;const t=uid();if(!tx({t:"txt",id:t,x:e}))return toast("Not sent. The link dropped.");pending.set(t,addText(e,!0)),$("text").value="",grow()}function fileBubble(e,t,n){const a=el("div","m"+(t?" me":"")),i=el("div","f"),o=el("div"),r=el("span","",size(e.size)),s=el("div","prog"),h=el("i"),c=el("small","",now()),p=el("button","act","Cancel");o.append(el("b","",e.name),r),i.append(icon(e.voice?"mic":"file"),o),s.append(h),p.onclick=n,a.append(i,s,p,c),put(a);let f=0,g=Date.now();return{prog(u){const l=Date.now();if(l-f<150)return;f=l,h.style.width=u/e.size*100+"%";const w=u/((l-g)/1e3||1);r.textContent=`${size(u)} of ${size(e.size)}, ${size(Math.round(w))}/s`},begin(){g=Date.now()},done(u){if(!a.isConnected)return;s.remove(),p.remove(),r.textContent=size(e.size);const l=(e.type||"").split("/")[0],w=log.scrollHeight-log.scrollTop-log.clientHeight<260;if(!a.querySelector("img,video,audio")&&["image","video","audio"].includes(l)){const m=URL.createObjectURL(u),d=el(l==="image"?"img":l);d.onerror=()=>{d.remove(),a.classList.remove("media"),i.hidden=!1},l==="image"?(d.alt=e.name,d.onclick=()=>{$("view").querySelector("img").src=m,$("view").hidden=!1}):(d.controls=!0,d.playsInline=!0,d.preload="metadata"),d.onload=d.onloadedmetadata=()=>{w&&(log.scrollTop=log.scrollHeight)},d.src=m,i.hidden=!0,l!=="audio"?a.classList.add("media"):e.voice||(i.hidden=!1),a.prepend(d)}if(!t&&!e.voice&&!a.querySelector(".save")){const m=el("button","act save","Save");m.prepend(icon("save")),m.onclick=()=>save(u,e),c.before(m)}c.textContent=now()+(t?", delivered":""),w&&(log.scrollTop=log.scrollHeight)},fail(u){s.remove(),p.remove(),c.textContent=u}}}async function save(e,t){if(isIOS){const i=new File([e],t.name,{type:t.type||"application/octet-stream"});if(navigator.canShare?.({files:[i]}))try{return await navigator.share({files:[i]})}catch(o){if(o.name==="AbortError")return}}const n=el("a"),a=URL.createObjectURL(e);n.href=a,n.download=t.name,document.body.append(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(a),6e4)}const outQueue=[];let sending=null;function queueFiles(e){for(const t of e){if(!t.size){toast(`${t.name} is empty, so it was not sent.`);continue}const n=uid(),a={id:n,f:t,stop:!1};a.ui=fileBubble(t,!0,()=>cancelOut(n,!0)),outQueue.push(a)}pump()}function cancelOut(e,t){const n=outQueue.findIndex(i=>i.id===e),a=t?"Cancelled":`${peerName} cancelled this`;if(n>=0){outQueue.splice(n,1)[0].ui.fail(a);return}sending?.id===e&&(sending.stop=!0,sending.ui.fail(a))}async function pump(){if(sending||!linked)return;const e=outQueue.shift();if(!e)return;sending=e;const t=filech,n=e.f;try{e.ui.begin(),t.send(JSON.stringify({id:e.id,name:n.name.slice(0,200),size:n.size,type:n.type,voice:!!n.voice}));let a=0;for(;a<n.size&&!e.stop;){const i=await n.slice(a,a+1048576).arrayBuffer();for(let o=0;o<i.byteLength&&!e.stop;o+=65536){if(t.bufferedAmount>4*1024*1024&&await new Promise((r,s)=>{t.addEventListener("bufferedamountlow",r,{once:!0}),t.addEventListener("close",()=>s(new Error("closed")),{once:!0})}),t.readyState!=="open")throw new Error("closed");t.send(i.slice(o,o+65536))}a+=i.byteLength,e.stop||e.ui.prog(Math.max(0,a-t.bufferedAmount))}e.stop?t.send('{"cancel":true}'):(pending.set(e.id,{done:()=>e.ui.done(n),fail:i=>e.ui.fail(i)}),t.send('{"end":true}'))}catch{e.ui.fail(linked?"This file could not be read":"Not sent"),linked&&t.readyState==="open"&&t.send('{"cancel":true}')}sending===e&&(sending=null),pump()}let rx=null;function onFile(e){if(lastSeen=Date.now(),typeof e=="string"){let t;try{t=JSON.parse(e)}catch{return}if(t.end){if(!rx)return;const n=rx;if(rx=null,n.skip)return;if(n.got!==n.f.size)return n.ui.fail("This file arrived damaged. Ask for it again.");n.ui.done(new Blob([...n.blobs,...n.parts],{type:n.f.type})),tx({t:"ok",id:n.id})}else if(t.cancel)rx&&!rx.skip&&rx.ui.fail("Cancelled"),rx=null;else{const n={name:String(t.name||"file").replace(/[\\/\u0000-\u001f]/g,"_").slice(0,200),size:Number(t.size)||0,type:/^[\w.+-]+\/[\w.+-]+(;.*)?$/.test(t.type)?t.type:"",voice:!!t.voice},a=rx={id:String(t.id),f:n,got:0,parts:[],blobs:[],pend:0,skip:!1};a.ui=fileBubble(n,!1,()=>{a.skip=!0,a.parts=[],a.blobs=[],tx({t:"stop",id:a.id}),a.ui.fail("Cancelled")})}return}if(!(!rx||rx.skip)){if(rx.parts.push(e),rx.got+=e.byteLength,rx.pend+=e.byteLength,rx.got>rx.f.size){rx.skip=!0,rx.ui.fail("This file arrived damaged. Ask for it again.");return}rx.pend>8*1024*1024&&(rx.blobs.push(new Blob(rx.parts)),rx.parts=[],rx.pend=0),rx.ui.prog(rx.got)}}let rec=null;async function startRec(){if(call)return toast("Voice notes are off during a call.");if(rec)return;const e=rec={chunks:[]};try{e.stream=await navigator.mediaDevices.getUserMedia({audio:!0})}catch(t){return rec=null,toast(mediaErr(t,"microphone"))}if(rec!==e){e.stream.getTracks().forEach(t=>t.stop());return}e.mr=new MediaRecorder(e.stream),e.mr.ondataavailable=t=>t.data.size&&e.chunks.push(t.data),e.mr.onstop=()=>finishRec(e),e.mr.start(),e.t0=Date.now(),$("composer").hidden=!0,$("sheet").hidden=!0,$("rec").hidden=!1,$("recT").textContent="0:00",e.timer=setInterval(()=>{const t=(Date.now()-e.t0)/1e3;$("recT").textContent=clock(t),t>=600&&stopRec(!0)},250)}function stopRec(e){const t=rec;t&&(rec=null,t.ok=e,clearInterval(t.timer),$("rec").hidden=!0,$("composer").hidden=!1,t.mr&&t.mr.state!=="inactive"&&t.mr.stop())}async function finishRec(e){if(e.stream.getTracks().forEach(a=>a.stop()),!e.ok||!e.chunks.length)return;const t=new Blob(e.chunks,{type:e.mr.mimeType});let n;try{const a=new(window.AudioContext||window.webkitAudioContext),i=await a.decodeAudioData(await t.arrayBuffer());a.close();const o=24e3,r=new OfflineAudioContext(1,Math.max(1,Math.ceil(i.duration*o)),o),s=r.createBufferSource();s.buffer=i,s.connect(r.destination),s.start();const h=(await r.startRendering()).getChannelData(0),c=new DataView(new ArrayBuffer(44+h.length*2)),p=(f,g)=>[...g].forEach((u,l)=>c.setUint8(f+l,u.charCodeAt(0)));p(0,"RIFF"),c.setUint32(4,36+h.length*2,!0),p(8,"WAVEfmt "),c.setUint32(16,16,!0),c.setUint16(20,1,!0),c.setUint16(22,1,!0),c.setUint32(24,o,!0),c.setUint32(28,o*2,!0),c.setUint16(32,2,!0),c.setUint16(34,16,!0),p(36,"data"),c.setUint32(40,h.length*2,!0);for(let f=0;f<h.length;f++)c.setInt16(44+f*2,Math.max(-1,Math.min(1,h[f]))*32767,!0);n=new File([c.buffer],"Voice note.wav",{type:"audio/wav"})}catch{n=new File([t],"Voice note",{type:t.type})}n.voice=!0,linked&&queueFiles([n])}let call=null,ringT,actx;function tone(e){if(clearInterval(ringT),!e)return;const t=()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext),actx.resume();const n=actx.createOscillator(),a=actx.createGain(),i=actx.currentTime;n.frequency.setValueAtTime(520,i),n.frequency.setValueAtTime(660,i+.2),a.gain.setValueAtTime(.12,i),a.gain.exponentialRampToValueAtTime(.001,i+.6),n.connect(a).connect(actx.destination),n.start(i),n.stop(i+.6)}catch{}call?.state==="in"&&navigator.vibrate?.(300)};t(),ringT=setInterval(t,2e3)}const lineOf=e=>pc?.getTransceivers().find(t=>t.receiver.track.kind===e);function callUI(e){$("call").hidden=!1,$("cName").textContent=peerName,$("face").textContent=[...peerName][0].toUpperCase(),e&&($("cState").textContent=e),$("cIn").hidden=call.state!=="in",$("cOn").hidden=call.state==="in";const t=call.stream?.getVideoTracks()[0],n=call.stream?.getAudioTracks()[0];$("call").classList.toggle("lv",!!t),$("call").classList.toggle("rv",!!call.theirCam&&call.state==="on"),$("local").classList.toggle("mir",call.facing==="user"),$("cCam").classList.toggle("off",!t),setIcon($("cCam"),t?"video":"novideo"),$("cFlip").hidden=!t,$("cMic").classList.toggle("off",!!n&&!n.enabled),setIcon($("cMic"),n&&!n.enabled?"nomic":"mic")}async function getMedia(e){return e.facing="user",e.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:!0,noiseSuppression:!0,autoGainControl:!0},video:e.video?{facingMode:"user",width:{ideal:1280},height:{ideal:720}}:!1}),call!==e?(e.stream.getTracks().forEach(t=>t.stop()),!1):($("local").srcObject=e.stream,!0)}async function goLive(){tone(!1),call.state="on",call.t0=Date.now();const e=call;$("remote").srcObject=new MediaStream(pc.getReceivers().map(t=>t.track)),$("remote").play().catch(()=>{}),await lineOf("audio")?.sender.replaceTrack(e.stream.getAudioTracks()[0]||null),await sendCam(),callUI("0:00"),e.timer=setInterval(()=>$("cState").textContent=clock((Date.now()-e.t0)/1e3),500)}async function sendCam(){const e=call?.stream.getVideoTracks()[0]||null,t=lineOf("video")?.sender;if(t){if(await t.replaceTrack(e),e)try{const n=t.getParameters();n.encodings?.length&&(n.encodings[0].maxBitrate=4e6,await t.setParameters(n))}catch{}tx({t:"cam",on:!!e})}}async function dial(e){if(call||!linked)return;stopRec(!1);const t=call={video:e,state:"out"};callUI("Starting…");try{if(!await getMedia(t))return}catch(n){return endCall(!1),toast(mediaErr(n,e?"camera and microphone":"microphone"))}tx({t:"ring",video:e}),callUI("Ringing…"),tone(!0),t.out=setTimeout(()=>{call===t&&t.state==="out"&&(endCall(!0),toast(`${peerName} did not answer.`))},45e3)}async function answer(){const e=call;if(!(e?.state!=="in"||e.busy)){e.busy=!0,tone(!1),$("cState").textContent="Connecting…";try{if(!await getMedia(e))return}catch(t){return tx({t:"no"}),endCall(!1),toast(mediaErr(t,e.video?"camera and microphone":"microphone"))}tx({t:"yes"}),goLive()}}function onCall(e){if(e.t==="ring"){if(call)if(call.state==="out"&&role==="guest")endCall(!1);else return call.state==="out"?void 0:tx({t:"no"});stopRec(!1),call={video:!!e.video,state:"in"},callUI(e.video?"Video call":"Voice call"),tone(!0)}else if(call)e.t==="yes"&&call.state==="out"?goLive():e.t==="no"?(endCall(!1),toast(`${peerName} can't talk right now.`)):e.t==="end"?endCall(!1):e.t==="cam"&&(call.theirCam=!!e.on,callUI());else return}function endCall(e){const t=call;t&&(call=null,tone(!1),clearInterval(t.timer),clearTimeout(t.out),e&&tx({t:"end"}),t.stream?.getTracks().forEach(n=>n.stop()),pc?.getSenders().forEach(n=>n.replaceTrack(null).catch(()=>{})),$("remote").srcObject=$("local").srcObject=null,$("call").hidden=!0,$("call").className="",note(t.t0?`${t.video?"Video":"Voice"} call, ${clock((Date.now()-t.t0)/1e3)}`:t.state==="in"?"Missed call":"Call not answered"))}async function newCam(e){const t=call;if(t.stream.getVideoTracks().forEach(n=>{n.stop(),t.stream.removeTrack(n)}),e){const n=await navigator.mediaDevices.getUserMedia({video:{facingMode:e,width:{ideal:1280},height:{ideal:720}}});if(call!==t)return n.getTracks().forEach(a=>a.stop());t.stream.addTrack(n.getVideoTracks()[0]),t.facing=e}$("local").srcObject=t.stream,t.state==="on"&&await sendCam(),callUI()}let camBusy=!1;async function camDo(e){if(!(!call?.stream||camBusy)){camBusy=!0;try{await newCam(e)}catch(t){toast(mediaErr(t,"camera")),call&&(call.state==="on"&&sendCam(),callUI())}camBusy=!1}}function grow(){const e=$("text");e.style.height="auto",e.style.height=e.scrollHeight+3+"px";const t=!!e.value.trim();setIcon($("send"),t?"send":"mic"),$("send").setAttribute("aria-label",t?"Send":"Record a voice note")}$("text").oninput=grow,$("text").onkeydown=e=>{e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&(e.preventDefault(),sendText())},$("composer").onsubmit=e=>{e.preventDefault(),$("text").value.trim()?sendText():startRec()},$("recX").onclick=()=>stopRec(!1),$("recSend").onclick=()=>stopRec(!0),$("attach").onclick=()=>{const e=$("sheet").hidden=!$("sheet").hidden;$("attach").setAttribute("aria-expanded",String(!e)),log.scrollTop=log.scrollHeight},document.querySelectorAll("[data-pick]").forEach(e=>e.onclick=()=>{$("sheet").hidden=!0,$("attach").setAttribute("aria-expanded","false"),$({media:"fMedia",camera:"fCamera",file:"fFile"}[e.dataset.pick]).click()});for(const e of["fMedia","fCamera","fFile"])$(e).onchange=t=>{linked?queueFiles([...t.target.files]):toast("Not sent. The link dropped."),t.target.value=""};$("callA").onclick=()=>dial(!1),$("callV").onclick=()=>dial(!0),$("cYes").onclick=answer,$("cNo").onclick=()=>{tx({t:"no"}),endCall(!1)},$("cEnd").onclick=()=>endCall(!0),$("cMic").onclick=()=>{const e=call?.stream?.getAudioTracks()[0];e&&(e.enabled=!e.enabled,callUI())},$("cCam").onclick=()=>camDo(call?.stream?.getVideoTracks().length?null:"user"),$("cFlip").onclick=()=>camDo(call?.facing==="user"?"environment":"user"),$("vX").onclick=()=>$("view").hidden=!0,$("bStart").onclick=start,$("bJoin").onclick=()=>{const e=invite;invite=null,join(e)},$("pBack").onclick=()=>{reset(),show(hadChat?"chat":"home"),hadChat&&(live(!1),$("lost").hidden=!1,$("state").textContent="Not linked")},$("relink").onclick=()=>{show("home")},$("jGo").onclick=openChat,$("leave").onclick=()=>{confirm("Leave this chat? Messages and files you have not saved will be cleared.")&&(tx({t:"bye"}),setTimeout(()=>{reset(),log.replaceChildren(),hadChat=!1,show("home")},100))},$("copyCode").onclick=async()=>{if(!myCode)return toast("Your code is not ready yet.");try{await navigator.clipboard.writeText(myCode),toast("Code copied")}catch{$("pasteCode").value=myCode,$("pasteCode").select(),toast("Copy the selected text")}},$("usePaste").onclick=()=>{const e=$("pasteCode").value;e.trim()&&(role==="host"?useAnswer(e):useOffer(e),$("pasteCode").value="")},$("myname").value=store.get("rl-name")||"";let invite=location.hash.startsWith("#j=")?location.hash:null;function invited(){$("joinT").textContent="Join your friend",$("joinP").textContent="Your phone will ask to use the camera",document.querySelector(".halves").classList.add("one"),history.replaceState(null,"",location.pathname)}invite&&invited(),addEventListener("hashchange",()=>{location.hash.startsWith("#j=")&&!linked&&(invite=location.hash,reset(),show("home"),invited())}),"serviceWorker"in navigator?navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{$("offline").textContent="Saved. This page now opens without internet too."}).catch(()=>{$("offline").textContent="Offline use is not available in this browser."}):$("offline").textContent="Offline use is not available in this browser.";
+/* RUBIX LINK. Two phones on the same Wi-Fi or hotspot talk straight to each other (WebRTC).
+   There is no server: the two QR codes carry everything needed to connect. */
+'use strict';
+const $=id=>document.getElementById(id), CHUNK=64*1024;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let pc,ctrl,filech,role,nonce,myCode='',camStream,scanning=0,linked=false,peerName='Friend',lastSeen=0,wake,hadChat=false;
+
+/* ---------- small helpers ---------- */
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+function show(id){for(const s of['home','pair','joined','chat'])$(s).hidden=s!==id}
+let toastT;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),3500)}
+const icon=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS(s.namespaceURI,'use');s.setAttribute('viewBox','0 0 24 24');u.setAttribute('href','#i-'+n);s.setAttribute('viewBox','0 0 24 24');s.append(u);return s};
+const setIcon=(b,n)=>b.querySelector('use').setAttribute('href','#i-'+n);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const now=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
+const myName=()=>$('myname').value.trim().slice(0,24)||'Friend';
+const mediaErr=(e,what)=>e.name==='NotAllowedError'?`Allow the ${what} for this site in your browser settings, then try again.`:e.name==='NotFoundError'?`No ${what} found on this device.`:`The ${what} could not start. Close other apps using it and try again.`;
+
+/* ---------- pairing codes: shrink the connection details to fit a small QR ---------- */
+const hex2b64=h=>btoa(String.fromCharCode(...h.split(':').map(x=>parseInt(x,16)))).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+const b642hex=b=>Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join(':');
+function pack(kind,sdp){
+  const g=r=>(sdp.match(r)||[])[1]||'';
+  const c=[...sdp.matchAll(/^a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gmi)].map(m=>[m[1],m[2]]).filter(([a])=>a!=='127.0.0.1'&&a!=='::1'&&!/^fe80/i.test(a));
+  const rank=a=>/^\d+\./.test(a)?0:/\.local$/.test(a)?1:2;
+  c.sort((x,y)=>rank(x[0])-rank(y[0]));
+  if(!c.length)return null;
+  return [kind,nonce,g(/a=ice-ufrag:(\S+)/),g(/a=ice-pwd:(\S+)/),hex2b64(g(/a=fingerprint:sha-256 (\S+)/i)),...c.slice(0,4).map(x=>x.join('!'))].join('*');
+}
+function unpack(raw){
+  let s=String(raw).trim();const h=s.indexOf('#j=');if(h>=0)s=s.slice(h+3);
+  try{s=decodeURIComponent(s)}catch{}
+  const p=s.split('*');
+  if(p.length<6||!/^[OA]$/.test(p[0])||!/^[\w]{4,16}$/.test(p[1])||!/^[\w+\/-]{4,256}$/.test(p[2])||!/^[\w+\/-]{22,256}$/.test(p[3])||!/^[\w-]{43}$/.test(p[4]))return null;
+  const cands=p.slice(5).map(x=>x.split('!')).filter(x=>/^[0-9a-z.:-]+$/i.test(x[0])&&/^\d{1,5}$/.test(x[1]||''));
+  if(!cands.length)return null;
+  const sdp=['v=0','o=- 1 2 IN IP4 127.0.0.1','s=-','t=0 0','a=group:BUNDLE 0','m=application 9 UDP/DTLS/SCTP webrtc-datachannel','c=IN IP4 0.0.0.0',
+    'a=ice-ufrag:'+p[2],'a=ice-pwd:'+p[3],'a=fingerprint:sha-256 '+b642hex(p[4]),'a=setup:'+(p[0]==='O'?'actpass':'active'),'a=mid:0','a=sctp-port:5000','a=max-message-size:262144',
+    ...cands.map((c,i)=>`a=candidate:${i+1} 1 udp ${2122260223-i*256} ${c[0]} ${c[1]} typ host`)].join('\r\n')+'\r\n';
+  return{kind:p[0],nonce:p[1],sdp};
+}
+function gathered(p){return new Promise(r=>{if(p.iceGatheringState==='complete')return r();const t=setTimeout(r,3000);p.addEventListener('icegatheringstatechange',()=>{if(p.iceGatheringState==='complete'){clearTimeout(t);r()}})})}
+
+/* ---------- camera + QR ---------- */
+async function openCam(){
+  if(camStream&&camStream.getVideoTracks()[0]?.readyState==='live')return;
+  if(!navigator.mediaDevices)throw new Error('insecure');
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+  $('camv').srcObject=camStream;$('camv').play().catch(()=>{});
+}
+function closeCam(){scanning++;camStream?.getTracks().forEach(t=>t.stop());camStream=null;$('camv').srcObject=null}
+async function scan(onCode){
+  const me=++scanning,v=$('camv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  let det=null;try{if('BarcodeDetector'in window&&(await BarcodeDetector.getSupportedFormats()).includes('qr_code'))det=new BarcodeDetector({formats:['qr_code']})}catch{}
+  while(me===scanning){
+    await new Promise(r=>setTimeout(r,140));
+    if(me!==scanning||!v.videoWidth)continue;
+    let t='';
+    if(det)try{t=(await det.detect(v))[0]?.rawValue||''}catch{det=null}
+    if(!t){const k=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k;c.height=v.videoHeight*k;x.drawImage(v,0,0,c.width,c.height);t=QR.read(x.getImageData(0,0,c.width,c.height).data,c.width,c.height)?.data||''}
+    if(t&&me===scanning&&await onCode(t))return;
+  }
+}
+function drawQR(text){
+  const q=QR.make(0,'L');q.addData(text);q.make();const n=q.getModuleCount();let d='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;
+  $('qr').innerHTML=`<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges" role="img" aria-label="Link code"><path d="${d}"/></svg>`;
+}
+function stage(which){$('pair').className='screen'+(which==='cam'?' scan':which?'':' wait');$('qr').hidden=which!=='qr';$('cam').hidden=which!=='cam'}
+function step(title,text,next){$('pTitle').textContent=title;$('pText').textContent=text;$('pErr').textContent='';$('pNext').hidden=!next;$('pNext').textContent=next||'';show('pair')}
+
+/* ---------- linking ---------- */
+function reset(){
+  linked=false;endCall(false);closeCam();outQueue.length=0;sending=null;
+  if(rx){rx.ui.fail('Not finished');rx=null}
+  for(const m of pending.values())m.fail('Not sent');pending.clear();
+  const old=pc;pc=ctrl=filech=null;if(old){old.onconnectionstatechange=old.ondatachannel=null;old.close()}
+  $('manual').open=false;$('pasteCode').value='';
+}
+function newPC(){
+  const p=pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}],bundlePolicy:'max-bundle'});
+  p.onconnectionstatechange=()=>{if(p!==pc)return;
+    const s=p.connectionState;
+    if(s==='failed'){if(linked)drop();else pairFail('The phones could not reach each other. Check that both are on the same Wi-Fi or hotspot, then start again.')}
+    else if(s==='disconnected'&&linked)$('state').textContent='Weak signal, move closer';
+    else if(s==='connected'&&linked)$('state').textContent='Linked';
+  };
+  // Agreed channel numbers, so both sides open the same two pipes: 1 = messages, 2 = files.
+  ctrl=p.createDataChannel('ctrl',{negotiated:true,id:1});filech=p.createDataChannel('file',{negotiated:true,id:2});
+  filech.binaryType='arraybuffer';filech.bufferedAmountLowThreshold=1024*1024;
+  let n=0;const up=()=>{if(++n===2&&p===pc)onLinked()};ctrl.onopen=filech.onopen=up;
+  ctrl.onmessage=e=>onCtrl(e.data);filech.onmessage=e=>onFile(e.data);
+  return p;
+}
+function pairFail(t){step('Not linked',t,'Start again');stage('');$('pNext').onclick=()=>{reset();show('home')};$('pErr').textContent=''}
+async function needCam(){
+  try{await openCam();return true}
+  catch(e){$('pErr').textContent=e.message==='insecure'?'Open this app from its https:// address.':mediaErr(e,'camera')+' You can also use a text code below.';return false}
+}
+async function start(){
+  reset();role='host';store.set('rl-name',myName());
+  step('Show your code','Getting your code ready…');stage('');
+  const camOk=await needCam(); // open camera first: browsers only share the local address after it is allowed
+  const err=$('pErr').textContent;
+  nonce=uid().slice(0,6);const p=newPC();
+  await p.setLocalDescription(await p.createOffer());await gathered(p);if(p!==pc)return;
+  closeCam();myCode=pack('O',p.localDescription.sdp);
+  if(!myCode)return pairFail('This phone is not on a network. Join a Wi-Fi or turn on a hotspot, then start again.');
+  drawQR(location.origin+location.pathname+'#j='+encodeURIComponent(myCode));
+  step('Show your code','Your friend scans this with their camera. Then their phone shows a code too.','Now scan theirs');stage('qr');
+  if(!camOk)$('pErr').textContent=err;
+  $('pNext').onclick=scanReply;
+}
+function showMine(){closeCam();step('Show your code','Your friend scans this with their camera. Then their phone shows a code too.','Now scan theirs');stage('qr');$('pNext').onclick=scanReply}
+async function scanReply(){step('Scan their code',"Point your camera at the code on your friend's phone.",'Show my code again');stage('cam');$('pNext').onclick=showMine;if(await needCam())scan(useAnswer)}
+async function useAnswer(raw){
+  const c=unpack(raw);
+  if(!c||c.kind!=='A'){$('pErr').textContent=c?"That's a starting code. Scan the reply code on your friend's phone.":"That code isn't from RUBIX LINK.";return false}
+  if(c.nonce!==nonce){$('pErr').textContent='That reply is for an older code. Ask your friend to scan your code again.';return false}
+  try{await pc.setRemoteDescription({type:'answer',sdp:c.sdp})}catch(e){$('pErr').textContent='That code did not work. Start again on both phones.';return false}
+  closeCam();step('Linking…','Keep both phones on this screen.');stage('');watchdog();return true;
+}
+async function join(code){
+  reset();role='guest';store.set('rl-name',myName());
+  step(code?'Join your friend':'Scan their code',code?'Getting your reply code ready…':"Point your camera at the code on your friend's phone.");stage(code?'':'cam');
+  const ok=await needCam();
+  if(code)return useOffer(code);
+  if(ok)scan(useOffer);
+}
+async function useOffer(raw){
+  const c=unpack(raw);
+  if(!c||c.kind!=='O'){$('pErr').textContent=c?"That's a reply code. Your friend needs to tap Start.":"That code isn't from RUBIX LINK.";return false}
+  scanning++;nonce=c.nonce;const p=newPC();
+  try{await p.setRemoteDescription({type:'offer',sdp:c.sdp});await p.setLocalDescription(await p.createAnswer())}catch(e){pairFail('That code did not work. Ask your friend for a new one.');return true}
+  await gathered(p);if(p!==pc)return true;
+  closeCam();myCode=pack('A',p.localDescription.sdp);
+  if(!myCode){pairFail('This phone is not on a network. Join the same Wi-Fi or hotspot as your friend, then try again.');return true}
+  drawQR(myCode);step('Show this to your friend','They tap "Now scan theirs" and scan this code. You are linked as soon as they do.');stage('qr');return true;
+}
+let jT;function openChat(){clearTimeout(jT);if(!$('joined').hidden){show('chat');log.scrollTop=log.scrollHeight}}
+let dogT;function watchdog(){clearTimeout(dogT);const p=pc;dogT=setTimeout(()=>{if(p===pc&&!linked)pairFail('The phones could not reach each other. Check that both are on the same Wi-Fi or hotspot, then start again.')},20000)}
+async function onLinked(){
+  clearTimeout(dogT);linked=true;lastSeen=Date.now();closeCam();tx({t:'hi',name:myName()});
+  $('lost').hidden=true;$('state').textContent='Linked';$('joint').className='';$('jMe').textContent=$('sMe').textContent=myName();live(true);show('joined');clearTimeout(jT);jT=setTimeout(openChat,2600);
+  if(!hadChat){note('Keep this page open on both phones. Closing it clears the chat, so save what you need.');hadChat=true}else note('Linked again');
+  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  if(role==='host'){ // set up sound and picture lines once; calls then just switch them on and off
+    pc.addTransceiver('audio',{direction:'sendrecv'});pc.addTransceiver('video',{direction:'sendrecv'});
+    await pc.setLocalDescription(await pc.createOffer());tx({t:'sdp',d:pc.localDescription.toJSON()});
+  }
+}
+function live(on){for(const i of['callA','callV','attach','send','text'])$(i).disabled=!on}
+function drop(){
+  if(!linked)return;openChat();$('joint').className='open';linked=false;endCall(false);live(false);$('state').textContent='Not linked';$('lost').hidden=false;$('sheet').hidden=true;stopRec(false);
+  if(rx){rx.ui.fail('Not finished');rx=null}for(const m of pending.values())m.fail('Not sent');pending.clear();outQueue.length=0;sending=null;
+}
+setInterval(()=>{if(!linked)return;tx({t:'ping'});if(Date.now()-lastSeen>20000)drop()},3000);
+addEventListener('pagehide',()=>tx({t:'bye'}));
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&linked){lastSeen=Date.now();try{wake=await navigator.wakeLock?.request('screen')}catch{}}});
+function tx(o){if(ctrl?.readyState==='open')try{ctrl.send(JSON.stringify(o));return true}catch{}return false}
+
+/* ---------- messages in ---------- */
+async function onCtrl(raw){
+  lastSeen=Date.now();let m;try{m=JSON.parse(raw)}catch{return}
+  switch(m.t){
+    case'hi':peerName=String(m.name||'Friend').slice(0,24);$('peer').textContent=$('jThem').textContent=$('sThem').textContent=peerName;break;
+    case'bye':drop();break;
+    case'txt':addText(String(m.x).slice(0,20000),false);navigator.vibrate?.(60);tx({t:'ok',id:m.id});break;
+    case'ok':pending.get(m.id)?.done();pending.delete(m.id);break;
+    case'stop':cancelOut(m.id,false);break;
+    case'sdp':{const p=pc;await p.setRemoteDescription(m.d);
+      if(m.d.type==='offer'){p.getTransceivers().forEach(t=>t.direction='sendrecv');await p.setLocalDescription(await p.createAnswer());tx({t:'sdp',d:p.localDescription.toJSON()})}break}
+    case'ring':case'yes':case'no':case'end':case'cam':onCall(m);break;
+  }
+}
+
+/* ---------- chat log ---------- */
+const pending=new Map(),log=$('log');
+function put(e){const near=log.scrollHeight-log.scrollTop-log.clientHeight<160;log.append(e);if(near||e.classList.contains('me'))log.scrollTop=log.scrollHeight}
+function note(t){put(el('div','note',t))}
+function addText(x,me){const b=el('div','m'+(me?' me':''),x),s=el('small','',now());b.append(s);put(b);return{done(){s.textContent=now()+', delivered'},fail(t){s.textContent=t}}}
+function sendText(){const x=$('text').value.trim();if(!x||!linked)return;const id=uid();if(!tx({t:'txt',id,x}))return toast('Not sent. The link dropped.');pending.set(id,addText(x,true));$('text').value='';grow()}
+
+function fileBubble(f,me,onStop){
+  const b=el('div','m'+(me?' me':'')),row=el('div','f'),d=el('div'),info=el('span','',size(f.size)),bar=el('div','prog'),fill=el('i'),s=el('small','',now()),stop=el('button','act','Cancel');
+  d.append(el('b','',f.name),info);row.append(icon(f.voice?'mic':'file'),d);bar.append(fill);stop.onclick=onStop;b.append(row,bar,stop,s);put(b);let last=0,t0=Date.now();
+  return{
+    prog(n){const t=Date.now();if(t-last<150)return;last=t;fill.style.width=n/f.size*100+'%';const sp=n/((t-t0)/1000||1);info.textContent=`${size(n)} of ${size(f.size)}, ${size(Math.round(sp))}/s`},
+    begin(){t0=Date.now()},
+    done(blob){
+      if(!b.isConnected)return;bar.remove();stop.remove();info.textContent=size(f.size);
+      const kind=(f.type||'').split('/')[0],near=log.scrollHeight-log.scrollTop-log.clientHeight<260;
+      if(!b.querySelector('img,video,audio')&&['image','video','audio'].includes(kind)){
+        const url=URL.createObjectURL(blob),m=el(kind==='image'?'img':kind);m.onerror=()=>{m.remove();b.classList.remove('media');row.hidden=false};
+        if(kind==='image'){m.alt=f.name;m.onclick=()=>{$('view').querySelector('img').src=url;$('view').hidden=false}}else{m.controls=true;m.playsInline=true;m.preload='metadata'}
+        m.onload=m.onloadedmetadata=()=>{if(near)log.scrollTop=log.scrollHeight};
+        m.src=url;row.hidden=true;if(kind!=='audio')b.classList.add('media');else if(!f.voice)row.hidden=false;b.prepend(m);
+      }
+      if(!me&&!f.voice&&!b.querySelector('.save')){const sv=el('button','act save','Save');sv.prepend(icon('save'));sv.onclick=()=>save(blob,f);s.before(sv)}
+      s.textContent=now()+(me?', delivered':'');if(near)log.scrollTop=log.scrollHeight;
+    },
+    fail(t){bar.remove();stop.remove();s.textContent=t}
+  };
+}
+async function save(blob,f){
+  if(isIOS){const file=new File([blob],f.name,{type:f.type||'application/octet-stream'});if(navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file]})}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a'),u=URL.createObjectURL(blob);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
+
+/* ---------- files out: one at a time, in 64 KB pieces ---------- */
+const outQueue=[];let sending=null;
+function queueFiles(list){
+  for(const f of list){if(!f.size){toast(`${f.name} is empty, so it was not sent.`);continue}
+    const id=uid(),j={id,f,stop:false};j.ui=fileBubble(f,true,()=>cancelOut(id,true));outQueue.push(j)}
+  pump();
+}
+function cancelOut(id,mine){
+  const i=outQueue.findIndex(j=>j.id===id);const t=mine?'Cancelled':`${peerName} cancelled this`;
+  if(i>=0){outQueue.splice(i,1)[0].ui.fail(t);return}
+  if(sending?.id===id){sending.stop=true;sending.ui.fail(t)}
+}
+async function pump(){
+  if(sending||!linked)return;const j=outQueue.shift();if(!j)return;sending=j;const ch=filech,f=j.f;
+  try{
+    j.ui.begin();ch.send(JSON.stringify({id:j.id,name:f.name.slice(0,200),size:f.size,type:f.type,voice:!!f.voice}));
+    let sent=0;
+    while(sent<f.size&&!j.stop){
+      const block=await f.slice(sent,sent+CHUNK*16).arrayBuffer(); // read 1 MB at a time so big videos don't fill memory
+      for(let o=0;o<block.byteLength&&!j.stop;o+=CHUNK){
+        if(ch.bufferedAmount>4*1024*1024)await new Promise((r,x)=>{ch.addEventListener('bufferedamountlow',r,{once:true});ch.addEventListener('close',()=>x(new Error('closed')),{once:true})});
+        if(ch.readyState!=='open')throw new Error('closed');
+        ch.send(block.slice(o,o+CHUNK));
+      }
+      sent+=block.byteLength;if(!j.stop)j.ui.prog(Math.max(0,sent-ch.bufferedAmount));
+    }
+    if(j.stop)ch.send('{"cancel":true}');
+    else{pending.set(j.id,{done:()=>j.ui.done(f),fail:t=>j.ui.fail(t)});ch.send('{"end":true}')}
+  }catch(e){j.ui.fail(linked?'This file could not be read':'Not sent');if(linked&&ch.readyState==='open')ch.send('{"cancel":true}')}
+  if(sending===j)sending=null;pump();
+}
+
+/* ---------- files in ---------- */
+let rx=null;
+function onFile(d){
+  lastSeen=Date.now();
+  if(typeof d==='string'){
+    let m;try{m=JSON.parse(d)}catch{return}
+    if(m.end){if(!rx)return;const r=rx;rx=null;if(r.skip)return;
+      if(r.got!==r.f.size)return r.ui.fail('This file arrived damaged. Ask for it again.');
+      r.ui.done(new Blob([...r.blobs,...r.parts],{type:r.f.type}));tx({t:'ok',id:r.id})}
+    else if(m.cancel){if(rx&&!rx.skip)rx.ui.fail('Cancelled');rx=null}
+    else{const f={name:String(m.name||'file').replace(/[\\/\u0000-\u001f]/g,'_').slice(0,200),size:Number(m.size)||0,type:/^[\w.+-]+\/[\w.+-]+(;.*)?$/.test(m.type)?m.type:'',voice:!!m.voice};
+      const r=rx={id:String(m.id),f,got:0,parts:[],blobs:[],pend:0,skip:false};
+      r.ui=fileBubble(f,false,()=>{r.skip=true;r.parts=[];r.blobs=[];tx({t:'stop',id:r.id});r.ui.fail('Cancelled')});navigator.vibrate?.(80);}
+    return;
+  }
+  if(!rx||rx.skip)return;
+  rx.parts.push(d);rx.got+=d.byteLength;rx.pend+=d.byteLength;
+  if(rx.got>rx.f.size){rx.skip=true;rx.ui.fail('This file arrived damaged. Ask for it again.');return}
+  if(rx.pend>8*1024*1024){rx.blobs.push(new Blob(rx.parts));rx.parts=[];rx.pend=0} // let the browser move it off memory
+  rx.ui.prog(rx.got);
+}
+
+/* ---------- voice notes: sent as WAV because every Android and iPhone can play it ---------- */
+let rec=null;
+async function startRec(){
+  if(call)return toast('Voice notes are off during a call.');
+  if(rec)return;const r=rec={chunks:[]};
+  try{r.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){rec=null;return toast(mediaErr(e,'microphone'))}
+  if(rec!==r){r.stream.getTracks().forEach(t=>t.stop());return}
+  r.mr=new MediaRecorder(r.stream);r.mr.ondataavailable=e=>e.data.size&&r.chunks.push(e.data);
+  r.mr.onstop=()=>finishRec(r);r.mr.start();r.t0=Date.now();
+  $('composer').hidden=true;$('sheet').hidden=true;$('rec').hidden=false;$('recT').textContent='0:00';
+  r.timer=setInterval(()=>{const s=(Date.now()-r.t0)/1000;$('recT').textContent=clock(s);if(s>=600)stopRec(true)},250);
+}
+function stopRec(ok){const r=rec;if(!r)return;rec=null;r.ok=ok;clearInterval(r.timer);$('rec').hidden=true;$('composer').hidden=false;if(r.mr&&r.mr.state!=='inactive')r.mr.stop()}
+async function finishRec(r){
+  r.stream.getTracks().forEach(t=>t.stop());if(!r.ok||!r.chunks.length)return;
+  const raw=new Blob(r.chunks,{type:r.mr.mimeType});let file;
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();const a=await ac.decodeAudioData(await raw.arrayBuffer());ac.close();
+    const rate=24000,oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(a.duration*rate)),rate),s=oc.createBufferSource();s.buffer=a;s.connect(oc.destination);s.start();
+    const pcm=(await oc.startRendering()).getChannelData(0),b=new DataView(new ArrayBuffer(44+pcm.length*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+    w(0,'RIFF');b.setUint32(4,36+pcm.length*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,rate,true);b.setUint32(28,rate*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,pcm.length*2,true);
+    for(let i=0;i<pcm.length;i++)b.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);
+    file=new File([b.buffer],'Voice note.wav',{type:'audio/wav'});
+  }catch{file=new File([raw],'Voice note',{type:raw.type})}
+  file.voice=true;if(linked)queueFiles([file]);
+}
+
+/* ---------- calls ---------- */
+let call=null,ringT,actx; // call={video,state:'out'|'in'|'on',stream,facing}
+function tone(on){
+  clearInterval(ringT);if(!on)return;
+  const beep=()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.frequency.setValueAtTime(520,t);o.frequency.setValueAtTime(660,t+.2);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.6)}catch{}if(call?.state==='in')navigator.vibrate?.(300)};
+  beep();ringT=setInterval(beep,2000);
+}
+const lineOf=k=>pc?.getTransceivers().find(t=>t.receiver.track.kind===k);
+function callUI(t){
+  $('call').hidden=false;$('cName').textContent=peerName;$('face').textContent=[...peerName][0].toUpperCase();if(t)$('cState').textContent=t;
+  $('cIn').hidden=call.state!=='in';$('cOn').hidden=call.state==='in';
+  const v=call.stream?.getVideoTracks()[0],a=call.stream?.getAudioTracks()[0];
+  $('call').classList.toggle('lv',!!v);$('call').classList.toggle('rv',!!call.theirCam&&call.state==='on');$('local').classList.toggle('mir',call.facing==='user');
+  $('cCam').classList.toggle('off',!v);setIcon($('cCam'),v?'video':'novideo');$('cFlip').hidden=!v;
+  $('cMic').classList.toggle('off',!!a&&!a.enabled);setIcon($('cMic'),a&&!a.enabled?'nomic':'mic');
+}
+async function getMedia(c){
+  c.facing='user';
+  c.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:c.video?{facingMode:'user',width:{ideal:1280},height:{ideal:720}}:false});
+  if(call!==c){c.stream.getTracks().forEach(t=>t.stop());return false}
+  $('local').srcObject=c.stream;return true;
+}
+async function goLive(){
+  tone(false);call.state='on';call.t0=Date.now();const c=call;
+  $('remote').srcObject=new MediaStream(pc.getReceivers().map(r=>r.track));$('remote').play().catch(()=>{});
+  await lineOf('audio')?.sender.replaceTrack(c.stream.getAudioTracks()[0]||null);await sendCam();
+  callUI('0:00');c.timer=setInterval(()=>$('cState').textContent=clock((Date.now()-c.t0)/1000),500);
+}
+async function sendCam(){
+  const v=call?.stream.getVideoTracks()[0]||null,s=lineOf('video')?.sender;if(!s)return;await s.replaceTrack(v);
+  if(v)try{const p=s.getParameters();if(p.encodings?.length){p.encodings[0].maxBitrate=4000000;await s.setParameters(p)}}catch{}
+  tx({t:'cam',on:!!v});
+}
+async function dial(video){
+  if(call||!linked)return;stopRec(false);const c=call={video,state:'out'};callUI('Starting…');
+  try{if(!await getMedia(c))return}catch(e){endCall(false);return toast(mediaErr(e,video?'camera and microphone':'microphone'))}
+  tx({t:'ring',video});callUI('Ringing…');tone(true);
+  c.out=setTimeout(()=>{if(call===c&&c.state==='out'){endCall(true);toast(`${peerName} did not answer.`)}},45000);
+}
+async function answer(){
+  const c=call;if(c?.state!=='in'||c.busy)return;c.busy=true;tone(false);$('cState').textContent='Connecting…';
+  try{if(!await getMedia(c))return}catch(e){tx({t:'no'});endCall(false);return toast(mediaErr(e,c.video?'camera and microphone':'microphone'))}
+  tx({t:'yes'});goLive();
+}
+function onCall(m){
+  if(m.t==='ring'){
+    if(call){if(call.state==='out'&&role==='guest'){endCall(false)}else if(call.state==='out')return;else return tx({t:'no'})} // both dialled at once: the host's call wins
+    stopRec(false);call={video:!!m.video,state:'in'};callUI(m.video?'Video call':'Voice call');tone(true)}
+  else if(!call)return;
+  else if(m.t==='yes'&&call.state==='out')goLive();
+  else if(m.t==='no'){endCall(false);toast(`${peerName} can't talk right now.`)}
+  else if(m.t==='end')endCall(false);
+  else if(m.t==='cam'){call.theirCam=!!m.on;callUI()}
+}
+function endCall(tell){
+  const c=call;if(!c)return;call=null;tone(false);clearInterval(c.timer);clearTimeout(c.out);if(tell)tx({t:'end'});
+  c.stream?.getTracks().forEach(t=>t.stop());pc?.getSenders().forEach(s=>s.replaceTrack(null).catch(()=>{}));
+  $('remote').srcObject=$('local').srcObject=null;$('call').hidden=true;$('call').className='';
+  note(c.t0?`${c.video?'Video':'Voice'} call, ${clock((Date.now()-c.t0)/1000)}`:c.state==='in'?'Missed call':'Call not answered');
+}
+async function newCam(facing){
+  const c=call;c.stream.getVideoTracks().forEach(t=>{t.stop();c.stream.removeTrack(t)}); // phones allow one camera at a time
+  if(facing){const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}}});if(call!==c)return s.getTracks().forEach(t=>t.stop());c.stream.addTrack(s.getVideoTracks()[0]);c.facing=facing}
+  $('local').srcObject=c.stream;if(c.state==='on')await sendCam();callUI();
+}
+let camBusy=false;async function camDo(f){if(!call?.stream||camBusy)return;camBusy=true;try{await newCam(f)}catch(e){toast(mediaErr(e,'camera'));if(call){if(call.state==='on')sendCam();callUI()}}camBusy=false}
+
+/* ---------- buttons ---------- */
+function grow(){const t=$('text');t.style.height='auto';t.style.height=t.scrollHeight+3+'px';const has=!!t.value.trim();setIcon($('send'),has?'send':'mic');$('send').setAttribute('aria-label',has?'Send':'Record a voice note')}
+$('text').oninput=grow;
+$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendText()}};
+$('composer').onsubmit=e=>{e.preventDefault();$('text').value.trim()?sendText():startRec()};
+$('recX').onclick=()=>stopRec(false);$('recSend').onclick=()=>stopRec(true);
+$('attach').onclick=()=>{const h=$('sheet').hidden=!$('sheet').hidden;$('attach').setAttribute('aria-expanded',String(!h));log.scrollTop=log.scrollHeight};
+document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{$('sheet').hidden=true;$('attach').setAttribute('aria-expanded','false');$({media:'fMedia',camera:'fCamera',file:'fFile'}[b.dataset.pick]).click()});
+for(const i of['fMedia','fCamera','fFile'])$(i).onchange=e=>{if(linked)queueFiles([...e.target.files]);else toast('Not sent. The link dropped.');e.target.value=''};
+$('callA').onclick=()=>dial(false);$('callV').onclick=()=>dial(true);
+$('cYes').onclick=answer;$('cNo').onclick=()=>{tx({t:'no'});endCall(false)};$('cEnd').onclick=()=>endCall(true);
+$('cMic').onclick=()=>{const a=call?.stream?.getAudioTracks()[0];if(a){a.enabled=!a.enabled;callUI()}};
+$('cCam').onclick=()=>camDo(call?.stream?.getVideoTracks().length?null:'user');$('cFlip').onclick=()=>camDo(call?.facing==='user'?'environment':'user');
+$('vX').onclick=()=>$('view').hidden=true;
+$('bStart').onclick=start;$('bJoin').onclick=()=>{const c=invite;invite=null;join(c)};
+$('pBack').onclick=()=>{reset();show(hadChat?'chat':'home');if(hadChat){live(false);$('lost').hidden=false;$('state').textContent='Not linked'}};
+$('relink').onclick=()=>{show('home')};$('jGo').onclick=openChat;
+$('leave').onclick=()=>{if(!confirm('Leave this chat? Messages and files you have not saved will be cleared.'))return;tx({t:'bye'});setTimeout(()=>{reset();log.replaceChildren();hadChat=false;show('home')},100)};
+$('copyCode').onclick=async()=>{if(!myCode)return toast('Your code is not ready yet.');try{await navigator.clipboard.writeText(myCode);toast('Code copied')}catch{$('pasteCode').value=myCode;$('pasteCode').select();toast('Copy the selected text')}};
+$('usePaste').onclick=()=>{const v=$('pasteCode').value;if(!v.trim())return;role==='host'?useAnswer(v):useOffer(v);$('pasteCode').value=''};
+
+/* ---------- start-up ---------- */
+$('myname').value=store.get('rl-name')||'';
+let invite=location.hash.startsWith('#j=')?location.hash:null;
+function invited(){$('joinT').textContent='Join your friend';$('joinP').textContent='Your phone will ask to use the camera';document.querySelector('.halves').classList.add('one');history.replaceState(null,'',location.pathname)}
+if(invite)invited();
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#j=')&&!linked){invite=location.hash;reset();show('home');invited()}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='Saved. This page now opens without internet too.'}).catch(()=>{$('offline').textContent='Offline use is not available in this browser.'});
+else $('offline').textContent='Offline use is not available in this browser.';

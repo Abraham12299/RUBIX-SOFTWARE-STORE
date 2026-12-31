@@ -146,6 +146,7 @@ textarea.code{width:100%;min-height:92px;background:#0E0F22;border:1px solid var
 .proto{text-align:center;color:var(--mut);font-size:11.5px;margin-top:22px;opacity:.7}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#0B0B18;border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:30px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:88vw;text-align:center}
 .toast.on{opacity:1}
+.wall{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:2px}.wall .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#12132A}.wall .ph img{width:100%;height:100%;object-fit:cover}.wall .ph b{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:700;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.72))}.wall .empty2{grid-column:1/-1;text-align:center;color:var(--mut);padding:18px;font-size:14px}
 </style>
 </head>
 <body>
@@ -307,19 +308,16 @@ textarea.code{width:100%;min-height:92px;background:#0E0F22;border:1px solid var
   </div>
 </section>
 
-<!-- LOCKED: PHOTO WALL -->
+<!-- PHOTO WALL -->
 <section class="view" id="photo">
   <button class="back" onclick="home()">‹ Back</button>
-  <div class="lockwrap">
-    <div class="big">🔒</div>
-    <h2>Photo Wall</h2>
-    <p>Everyone's party photos pop up live on the big laptop screen as they're taken.</p>
-    <ul class="feat-list">
-      <li><b>Snap and it appears.</b> No sending, no uploading to the internet.</li>
-      <li><b>Private to the room</b> — photos never leave the Wi‑Fi.</li>
-    </ul>
-    <p class="note" style="margin-top:18px">Locked — unlocks from the admin page when it's ready.</p>
+  <div class="fhead"><span class="ic c-violet">📸</span><div><h2>Photo Wall</h2><p>Add a photo — it pops up on everyone’s wall in the room.</p></div></div>
+  <div class="panel" style="text-align:center">
+    <input type="file" id="photoIn" accept="image/*" style="display:none">
+    <button class="btn p" style="width:100%" onclick="document.getElementById('photoIn').click()">＋ Add a photo</button>
+    <p class="note" id="photoNote" style="margin:12px 0 0">Connect a room so everyone sees them. On your own, it’s just your wall.</p>
   </div>
+  <div id="wall" class="wall"></div>
 </section>
 
 <p class="proto">RUBIX STUDIOS · live syncing runs phone‑to‑phone over Wi‑Fi or a hotspot</p>
@@ -348,7 +346,7 @@ var FEATURES=[
  {id:'queue',ic:'🎵', c:'lime',  n:'Shared Queue', d:'Add songs, vote next'},
  {id:'games',ic:'🎮', c:'gold',  n:'Group Games', d:'Phones are the buzzers'},
  {id:'walkie',ic:'📻',c:'blue',  n:'Walkie‑Talkie', d:'Hold to talk'},
- {id:'photo',ic:'📸', c:'violet',n:'Photo Wall', d:'Live pics on the big screen', lock:true}
+ {id:'photo',ic:'📸', c:'violet',n:'Photo Wall', d:'Everyone’s pics, live'}
 ];
 (function(){var grid=$('grid');FEATURES.forEach(function(f){var b=document.createElement('button');b.className='tile'+(f.lock?' lock':'');b.onclick=function(){open_(f.id);};
  b.innerHTML='<span class="glow g-'+f.c+'"></span>'+(f.lock?'<span class="lockchip">🔒 Locked</span>':'')+'<span class="ic c-'+f.c+'">'+f.ic+'</span><div><h3>'+f.n+'</h3><p>'+f.d+'</p></div>';
@@ -490,6 +488,7 @@ function handleHost(m,from){
     case 'qv': queueVote(m.id); break;
     case 'buzz': hostBuzz(m.name); break;
     case 'voice': broadcast(m, from&&from.dc); playVoice(m.d); break;
+    case 'photo': addPhoto(m.d,m.by); broadcast(m, from&&from.dc); break;
   }
 }
 function handleGuest(m){
@@ -500,6 +499,7 @@ function handleGuest(m){
     case 'buzzed': showWinner(m.name); break;
     case 'buzzreset': clearWinner(); break;
     case 'voice': playVoice(m.d); break;
+    case 'photo': addPhoto(m.d,m.by); break;
   }
 }
 
@@ -629,8 +629,18 @@ function playVoice(dataUrl){try{var a=new Audio(dataUrl);a.play().catch(function
 ['pointerdown'].forEach(function(e){ptt.addEventListener(e,function(ev){ev.preventDefault();pttDown();});});
 ['pointerup','pointerleave','pointercancel'].forEach(function(e){ptt.addEventListener(e,function(){pttUp();});});
 
+/* =========================================================
+   PHOTO WALL  (pick a photo -> compress -> share to the room)
+   ========================================================= */
+var WALL=[];
+(function(){var el=$('photoIn');if(el)el.addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;compressImg(f,function(d){sharePhoto(d);});e.target.value='';});})();
+function compressImg(file,cb){var fr=new FileReader();fr.onload=function(){var img=new Image();img.onload=function(){var m=900,w=img.width,h=img.height;if(w>h&&w>m){h=Math.round(h*m/w);w=m;}else if(h>m){w=Math.round(w*m/h);h=m;}var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);var q=0.6,d=c.toDataURL('image/jpeg',q);while(d.length>150000&&q>0.3){q-=0.1;d=c.toDataURL('image/jpeg',q);}cb(d);};img.src=fr.result;};fr.readAsDataURL(file);}
+function sharePhoto(d){if(ROLE==='host'){addPhoto(d,myName);broadcast({t:'photo',d:d,by:myName});}else if(ROLE==='guest'){addPhoto(d,myName);sendUp({t:'photo',d:d,by:myName});}else{addPhoto(d,myName);}}
+function addPhoto(d,by){WALL.unshift({d:d,by:by||'someone'});if(WALL.length>60)WALL.pop();renderWall();}
+function renderWall(){var w=$('wall');if(!w)return;if(!WALL.length){w.innerHTML='<div class="empty2">No photos yet \u2014 add the first one.</div>';return;}w.innerHTML=WALL.map(function(p){return '<div class="ph"><img src="'+p.d+'" alt=""><b>'+esc(p.by)+'</b></div>';}).join('');}
+
 /* init */
-drawQ();updRoom();
+drawQ();renderWall();updRoom();
 </script>
 <script src="../a11y.js" defer></script>
 </body>
