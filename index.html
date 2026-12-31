@@ -42,5 +42,44 @@
 <script src="apps.js"></script>
 <script src="donate.js"></script>
 <script src="store.js"></script>
+<script>
+/* Accessibility layer — bigger text, high contrast, read-aloud. Choices persist per phone. */
+(function(){
+ var H=document.documentElement,LS=null;try{LS=window.localStorage;}catch(e){}
+ var get=function(k){try{return LS&&LS.getItem(k);}catch(e){return null;}};
+ var set=function(k,v){try{LS&&LS.setItem(k,v);}catch(e){}};
+ var s=get('a11y-size');if(s==='big'||s==='bigger')H.classList.add(s);
+ if(get('a11y-hc')==='1')H.classList.add('hc');
+ var fab=document.createElement('button');fab.id='a11y-fab';fab.type='button';
+ fab.setAttribute('aria-controls','a11y-panel');fab.setAttribute('aria-expanded','false');
+ fab.innerHTML='<span class="ic" aria-hidden="true">A</span>Accessibility';
+ var p=document.createElement('div');p.id='a11y-panel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Accessibility options');
+ p.innerHTML='<h3>Accessibility</h3>'
+  +'<div class="grp"><div class="lab">Text size</div><div class="seg" id="asz">'
+  +'<button type="button" data-s="" aria-label="Normal text">A</button>'
+  +'<button type="button" data-s="big" aria-label="Large text">A+</button>'
+  +'<button type="button" data-s="bigger" aria-label="Largest text">A++</button></div></div>'
+  +'<div class="grp"><div class="lab">Contrast</div><button type="button" class="wide" id="ahc">High contrast</button></div>'
+  +'<div class="grp"><div class="lab">Read aloud</div><button type="button" class="wide" id="ard">&#9654; Read this page</button></div>';
+ document.body.appendChild(fab);document.body.appendChild(p);
+ function cur(){return H.classList.contains('bigger')?'bigger':H.classList.contains('big')?'big':'';}
+ function markSize(){[].forEach.call(p.querySelectorAll('#asz button'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-s')===cur()?'true':'false');});}
+ function markHC(){document.getElementById('ahc').setAttribute('aria-pressed',H.classList.contains('hc')?'true':'false');}
+ markSize();markHC();
+ fab.addEventListener('click',function(){var o=p.classList.toggle('open');fab.setAttribute('aria-expanded',o?'true':'false');});
+ document.getElementById('asz').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;H.classList.remove('big','bigger');var v=b.getAttribute('data-s');if(v)H.classList.add(v);set('a11y-size',v);markSize();});
+ document.getElementById('ahc').addEventListener('click',function(){var on=H.classList.toggle('hc');set('a11y-hc',on?'1':'0');markHC();});
+ var reading=false,R=function(){return document.getElementById('ard');};
+ function stop(){try{speechSynthesis.cancel();}catch(e){}reading=false;R().innerHTML='&#9654; Read this page';}
+ R().addEventListener('click',function(){
+  if(!('speechSynthesis' in window)){R().textContent='Not supported here';setTimeout(function(){R().innerHTML='&#9654; Read this page';},1800);return;}
+  if(reading){stop();return;}
+  var parts=[];var h1=document.querySelector('h1');if(h1)parts.push(h1.textContent);
+  [].forEach.call(document.querySelectorAll('main legend, #premium h2, #premium h3, #premium li, #premium .note2, #donate h2, #donate p'),function(n){var t=(n.textContent||'').trim();if(t)parts.push(t);});
+  var text=parts.join('. ').replace(/\s+/g,' ').trim().slice(0,1400);if(!text)return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.rate=1;u.onend=stop;speechSynthesis.speak(u);reading=true;R().innerHTML='&#9632; Stop';}catch(e){}
+ });
+})();
+</script>
 </body>
 </html>

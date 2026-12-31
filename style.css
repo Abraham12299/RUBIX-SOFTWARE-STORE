@@ -69,3 +69,23 @@ footer{padding:44px 4px 0;display:grid;gap:8px;font-size:16px}#c{padding:12px;ma
 #premium .note2{margin:12px 0 6px;opacity:.85;font-size:13.5px}
 @media(max-width:520px){.plans{grid-template-columns:1fr}}
 .beta{display:inline-block;background:var(--coral);color:#fff;font-size:13px;font-weight:800;padding:3px 11px;border-radius:20px;vertical-align:middle;margin-left:2px}
+
+
+/* ---- Accessibility layer ---- */
+html.big body>header,html.big body>main,html.big body>#premium,html.big body>#donate,html.big body>footer{zoom:1.14}
+html.bigger body>header,html.bigger body>main,html.bigger body>#premium,html.bigger body>#donate,html.bigger body>footer{zoom:1.30}
+html.hc{--bg:#ffffff;--ink:#000000;--blue:#0000cc}
+html.hc body{background:#fff}
+#a11y-fab{position:fixed;right:16px;bottom:16px;z-index:60;min-height:52px;border-radius:30px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;font-size:15px;padding:0 18px;display:flex;align-items:center;gap:9px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+#a11y-fab .ic{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;font-weight:800}
+#a11y-panel{position:fixed;right:16px;bottom:80px;z-index:60;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:16px 16px 6px;width:min(300px,92vw);box-shadow:0 10px 34px rgba(0,0,0,.24);display:none}
+#a11y-panel.open{display:block}
+#a11y-panel h3{font-size:17px;margin:0 0 12px}
+#a11y-panel .grp{margin-bottom:14px}
+#a11y-panel .lab{font-size:13px;font-weight:700;margin-bottom:7px;opacity:.72}
+#a11y-panel .seg{display:flex;gap:6px}
+#a11y-panel .seg button{flex:1;min-height:46px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-weight:800}
+#a11y-panel .seg button:nth-child(2){font-size:20px}#a11y-panel .seg button:nth-child(3){font-size:24px}
+#a11y-panel .seg button[aria-pressed="true"],#a11y-panel .wide[aria-pressed="true"]{background:var(--ink);color:#fff}
+#a11y-panel .wide{width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font-weight:800}
+@media print{#a11y-fab,#a11y-panel{display:none}}
