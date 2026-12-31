@@ -156,6 +156,7 @@ textarea.code{width:100%;min-height:92px;background:#0E0F22;border:1px solid var
 .toast.on{opacity:1}
 .wall{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:2px}.wall .ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#12132A}.wall .ph img{width:100%;height:100%;object-fit:cover}.wall .ph b{position:absolute;left:0;right:0;bottom:0;font-size:10px;font-weight:700;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.72))}.wall .empty2{grid-column:1/-1;text-align:center;color:var(--mut);padding:18px;font-size:14px}
 .kstage{min-height:220px;border:1px solid var(--line);border-radius:22px;background:#07070F;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 18px;cursor:pointer;gap:14px}.kline{font-size:26px;font-weight:800;line-height:1.25;color:#fff}.knext{font-size:16px;color:var(--mut)}.krow{display:flex;gap:8px;margin:12px 0}.krow .mbtn{flex:1}.krow .mbtn.on{background:var(--coral);border-color:var(--coral)}.klyr{width:100%;min-height:120px;background:#0E0F22;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:12px;font:inherit;font-size:14px;resize:vertical}
+.talk{width:100%;min-height:92px;border:0;border-radius:20px;font:900 20px/1.2 inherit;color:#fff;cursor:pointer;background:linear-gradient(135deg,var(--lime),#12b98a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.talk small{font-weight:600;font-size:13px;opacity:.9}.talk.live{background:linear-gradient(135deg,var(--coral),#B83417);animation:ring 1.1s infinite}.pmeter{height:10px;border-radius:6px;background:#0E0F22;border:1px solid var(--line);margin-top:12px;overflow:hidden}.pmeter i{display:block;height:100%;width:0;background:var(--lime);transition:width .05s}
 </style>
 </head>
 <body>
@@ -323,6 +324,23 @@ textarea.code{width:100%;min-height:92px;background:#0E0F22;border:1px solid var
   </div>
 </section>
 
+<!-- LIVE MIC -->
+<section class="view" id="micv">
+  <button class="back" onclick="home()">‹ Back</button>
+  <div class="fhead"><span class="ic c-lime">🎙️</span><div><h2>Live Mic</h2><p>Turn this phone into a microphone — your voice plays live through the speaker it’s connected to.</p></div></div>
+  <div class="panel" style="text-align:center">
+    <button id="pmBtn" class="talk" onclick="pmToggle()">Tap to go live<small>mic is off</small></button>
+    <div class="pmeter"><i id="pmMeter"></i></div>
+    <div id="pmStatus" class="note" style="margin-top:10px"></div>
+    <div style="text-align:left;margin-top:16px">
+      <div class="lab">VOLUME <span id="pmVolLbl">100%</span></div>
+      <input id="pmVol" type="range" min="0" max="300" value="100" oninput="pmSetVol()" style="width:100%">
+      <label style="display:flex;gap:9px;align-items:center;margin-top:12px;font-size:14px"><input id="pmFb" type="checkbox" checked> Reduce echo &amp; feedback</label>
+    </div>
+    <p class="note" style="margin-top:14px">Pair a Bluetooth speaker to the phone first (or use the phone’s own speaker). Keep the phone away from the speaker to avoid a squeal.</p>
+  </div>
+</section>
+
 <!-- LOCKED: PARTY SYNC -->
 <section class="view" id="sync">
   <button class="back" onclick="home()">‹ Back</button>
@@ -362,7 +380,7 @@ var ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.
 /* ---------- views ---------- */
 function show(id){document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});var el=$(id);if(el)el.classList.add('on');window.scrollTo(0,0);}
 function open_(id){show(id);}
-function home(){show('home');lightStop();}
+function home(){show('home');lightStop();pmStop();}
 var toastT;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on');},2600);}
 function copyEl(id){var el=$(id);el.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}
@@ -377,6 +395,7 @@ var FEATURES=[
  {id:'kara',ic:'🎤', c:'gold',  n:'Karaoke', d:'Lyrics on every phone'},
  {id:'games',ic:'🎮', c:'gold',  n:'Group Games', d:'Phones are the buzzers'},
  {id:'walkie',ic:'📻',c:'blue',  n:'Walkie‑Talkie', d:'Hold to talk'},
+ {id:'micv',ic:'🎙️', c:'lime',  n:'Live Mic', d:'Phone as a microphone'},
  {id:'photo',ic:'📸', c:'violet',n:'Photo Wall', d:'Everyone’s pics, live'}
 ];
 (function(){var grid=$('grid');FEATURES.forEach(function(f){var b=document.createElement('button');b.className='tile'+(f.lock?' lock':'');b.onclick=function(){open_(f.id);};
@@ -691,6 +710,43 @@ function karaSing(){
   ksrc=kctx.createMediaStreamSource(st);ksrc.connect(kctx.destination);
   ksingOn=true;b.classList.add('on');b.innerHTML='\u25A0 Stop singing';
  }).catch(function(){toast('Allow the mic to sing.');});
+}
+
+/* =========================================================
+   LIVE MIC  (RUBIX MIC inside VIBE — phone as a mic through the speaker)
+   ========================================================= */
+var pmCtx,pmStream,pmSrc,pmGain,pmAna,pmOn=false,pmRAF;
+function pmToggle(){pmOn?pmStop():pmStart();}
+function pmStart(){
+  try{
+    pmCtx=pmCtx||new (window.AudioContext||window.webkitAudioContext)(); pmCtx.resume();
+    var ec=$('pmFb').checked;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:ec,noiseSuppression:ec,autoGainControl:false},video:false}).then(function(stream){
+      pmStream=stream;
+      pmSrc=pmCtx.createMediaStreamSource(stream);
+      pmGain=pmCtx.createGain(); pmGain.gain.value=($('pmVol').value/100);
+      pmAna=pmCtx.createAnalyser(); pmAna.fftSize=512;
+      pmSrc.connect(pmGain); pmGain.connect(pmCtx.destination); pmGain.connect(pmAna);
+      pmOn=true;
+      var b=$('pmBtn'); b.classList.add('live'); b.innerHTML='LIVE \u2014 tap to stop<small>speaking\u2026</small>';
+      $('pmStatus').textContent='Live through your speaker';
+      pmMeter();
+    }).catch(function(){$('pmStatus').textContent='Allow the microphone to go live.';});
+  }catch(e){$('pmStatus').textContent='Could not start the mic on this phone.';}
+}
+function pmStop(){
+  pmOn=false; cancelAnimationFrame(pmRAF);
+  try{pmStream&&pmStream.getTracks().forEach(function(t){t.stop();});}catch(e){}
+  try{pmSrc&&pmSrc.disconnect(); pmGain&&pmGain.disconnect();}catch(e){}
+  var b=$('pmBtn'); if(b){b.classList.remove('live'); b.innerHTML='Tap to go live<small>mic is off</small>';}
+  var m=$('pmMeter'); if(m)m.style.width='0%';
+  var st=$('pmStatus'); if(st)st.textContent='';
+}
+function pmSetVol(){var v=$('pmVol').value; $('pmVolLbl').textContent=v+'%'; if(pmGain)pmGain.gain.value=v/100;}
+function pmMeter(){
+  var a=new Uint8Array(pmAna.frequencyBinCount);
+  var loop=function(){if(!pmOn)return; pmAna.getByteTimeDomainData(a); var pk=0; for(var i=0;i<a.length;i++){var d=Math.abs(a[i]-128); if(d>pk)pk=d;} $('pmMeter').style.width=Math.min(100,(pk/128)*140)+'%'; pmRAF=requestAnimationFrame(loop);};
+  loop();
 }
 
 /* init */
