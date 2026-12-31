@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RUBIX MIC</title>
-<meta name="claude:search" content="RUBIX MIC turns a phone into a live microphone. Talk and your voice plays live through a Bluetooth speaker connected to the phone, or streams over Wi-Fi to a laptop that plays it through its speakers. Public address / megaphone web app by RUBIX STUDIOS.">
+<meta name="claude:search" content="RUBIX MIC turns a phone into a live microphone. Pair any Bluetooth speaker to the phone, tap go live, and your voice plays through the speaker — no internet, no setup. Public address / megaphone web app by RUBIX STUDIOS.">
 <style>
 :root{--bg:#F2F4FA;--ink:#161A3A;--blue:#3D3BF3;--coral:#FF6B4A;--line:#D9DDEC;--mut:#4B5073;--grn:#159D5B}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -69,23 +69,10 @@ audio{width:100%;margin-top:10px}
 <header><span class="logo"><i></i></span><h1>RUBIX MIC</h1></header>
 <p class="tag">Turn your phone into a live microphone.</p>
 
-<!-- HOME -->
-<section id="home" class="pick">
-  <button class="card" onclick="go('bt')">
-    <span class="ic bt">🔊</span>
-    <span><h3>Bluetooth speaker</h3><p>Your voice plays live through a speaker paired to this phone.</p></span>
-  </button>
-  <button class="card" onclick="go('wf')">
-    <span class="ic wf">📶</span>
-    <span><h3>Wi‑Fi to a laptop</h3><p>Stream your voice to a laptop on the same Wi‑Fi — less delay.</p></span>
-  </button>
-</section>
-
-<!-- BLUETOOTH / LOCAL PA -->
-<section id="bt" class="panel hide">
-  <button class="back" onclick="home()">‹ Back</button>
-  <h2>Bluetooth speaker</h2>
-  <p class="lede">Pair your Bluetooth speaker in the phone's settings first. Then tap below and talk — your voice comes out of the speaker.</p>
+<!-- BLUETOOTH / LOCAL PA (the only mode) -->
+<section id="bt" class="panel">
+  <h2>Play through a Bluetooth speaker</h2>
+  <p class="lede">Works with <b>any</b> Bluetooth speaker. First pair the speaker in your phone’s Bluetooth settings. Then tap below and talk — your voice comes out of the speaker. No codes, nothing to install.</p>
   <button id="btBtn" class="talk" onclick="paToggle()">Tap to go live<small>mic is off</small></button>
   <div class="meter"><i id="btMeter"></i></div>
   <div id="btStatus" class="status"></div>
@@ -97,43 +84,6 @@ audio{width:100%;margin-top:10px}
   <div class="tip"><b>Keep the phone away from the speaker.</b> If they're too close you'll hear a loud squeal (feedback). Bluetooth also adds a small delay, so your voice comes out a beat late — fine for talking, slightly off for singing to your own lips.</div>
 </section>
 
-<!-- WIFI / WEBRTC -->
-<section id="wf" class="panel hide">
-  <button class="back" onclick="home()">‹ Back</button>
-  <h2>Wi‑Fi to a laptop</h2>
-  <p class="lede">Both devices must be on the <b>same Wi‑Fi</b> (or the laptop joined to the phone's hotspot). Open this page on both, then pick a role.</p>
-  <div class="roles">
-    <button class="role" id="rMic" onclick="role('mic')"><span class="e">🎤</span>This is the MIC<br><small style="font-weight:600;color:var(--mut)">(your phone)</small></button>
-    <button class="role" id="rSpk" onclick="role('spk')"><span class="e">💻</span>This is the SPEAKER<br><small style="font-weight:600;color:var(--mut)">(the laptop)</small></button>
-  </div>
-  <div id="wfStatus" class="status"></div>
-
-  <!-- MIC flow -->
-  <div id="micFlow" class="hide">
-    <div class="step"><span class="n">Step 1</span><div>Tap <b>Connect &amp; go live</b> once — your phone’s code appears below. Send it to the laptop. The laptop replies with its own code — paste that here and tap again:</div>
-      <textarea id="micIn" placeholder="Paste the laptop’s reply code here"></textarea>
-      <button class="b p" onclick="micConnect()">Connect &amp; go live</button>
-    </div>
-    <div id="micOutWrap" class="step hide"><span class="n">Already have a code?</span><div>If the laptop asks for <b>your</b> code, copy this and paste it there:</div>
-      <div id="micOut" class="mono-out"></div>
-      <button class="b d" onclick="copy('micOut')">Copy my code</button>
-    </div>
-  </div>
-
-  <!-- SPEAKER flow -->
-  <div id="spkFlow" class="hide">
-    <div class="step"><span class="n">Step 1</span><div>On the <b>phone</b>: tap “This is the MIC”, then <b>Connect &amp; go live</b> — it shows a code. Paste the phone’s code here:</div>
-      <textarea id="spkIn" placeholder="Paste the phone's code here"></textarea>
-      <button class="b p" onclick="spkMake()">Make my speaker code</button>
-    </div>
-    <div id="spkOutWrap" class="step hide"><span class="n">Step 2</span><div>Copy this laptop code and paste it back on the <b>phone</b>:</div>
-      <div id="spkOut" class="mono-out"></div>
-      <button class="b d" onclick="copy('spkOut')">Copy laptop code</button>
-    </div>
-    <audio id="rx" autoplay playsinline></audio>
-  </div>
-  <div class="tip">Wi‑Fi gives the lowest delay. If the code won't connect, make sure both are on the same network (a phone <b>hotspot</b> is the surest), and on the laptop click <b>Allow</b> if the browser asks to use audio.</div>
-</section>
 
 <p class="foot">RUBIX STUDIOS · RUBIX MIC</p>
 </div>
@@ -141,7 +91,7 @@ audio{width:100%;margin-top:10px}
 <script>
 /* ---------- view switching ---------- */
 function go(id){document.getElementById('home').classList.add('hide');document.getElementById(id).classList.remove('hide');window.scrollTo(0,0);}
-function home(){paStop();wfHangup();['bt','wf'].forEach(i=>document.getElementById(i).classList.add('hide'));document.getElementById('home').classList.remove('hide');}
+function home(){paStop();}
 
 /* ---------- BLUETOOTH / local PA ---------- */
 let paCtx,paStream,paSrc,paGain,paAna,paOn=false,paRAF;
