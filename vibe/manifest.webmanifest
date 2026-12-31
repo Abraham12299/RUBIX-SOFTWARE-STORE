@@ -1,0 +1,16 @@
+{
+  "name": "RUBIX VIBE",
+  "short_name": "VIBE",
+  "description": "Offline party hub — light show, karaoke, shared queue, games, walkie-talkie, photo wall. No internet needed.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0B18",
+  "theme_color": "#0B0B18",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
